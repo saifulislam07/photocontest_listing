@@ -1,0 +1,98 @@
+@extends('adminlte::page')
+
+@section('title', 'Contests')
+
+@section('content_header')
+    <div class="d-flex justify-content-between align-items-center">
+        <h1>Contests</h1>
+        <a class="btn btn-primary" href="{{ route('admin.contests.create') }}">New contest</a>
+    </div>
+@endsection
+
+@section('content')
+    <div class="card">
+        <div class="card-body">
+            <form class="row" method="get" action="{{ route('admin.contests.index') }}">
+                <div class="col-md-4">
+                    <x-adminlte-input name="q" label="Search" placeholder="Title, organizer, category, country" value="{{ request('q') }}" />
+                </div>
+                <div class="col-md-2">
+                    <x-adminlte-select name="status" label="Status">
+                        <option value="">All status</option>
+                        @foreach (['pending', 'published', 'archived', 'rejected'] as $status)
+                            <option value="{{ $status }}" @selected(request('status') === $status)>{{ ucfirst($status) }}</option>
+                        @endforeach
+                    </x-adminlte-select>
+                </div>
+                <div class="col-md-2">
+                    <x-adminlte-input name="deadline_from" type="date" label="Deadline from" value="{{ request('deadline_from') }}" />
+                </div>
+                <div class="col-md-2">
+                    <x-adminlte-input name="deadline_to" type="date" label="Deadline to" value="{{ request('deadline_to') }}" />
+                </div>
+                <div class="col-md-2 d-flex align-items-end">
+                    <div class="form-group w-100">
+                        <button class="btn btn-primary btn-block" type="submit">Search</button>
+                        <a class="btn btn-outline-secondary btn-block mt-2" href="{{ route('admin.contests.index') }}">Reset</a>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-body table-responsive">
+            <table class="table table-striped table-hover">
+                <thead>
+                    <tr>
+                        <th>Title</th>
+                        <th>Category</th>
+                        <th>Status</th>
+                        <th>Deadline</th>
+                        <th class="text-right">Visits</th>
+                        <th class="text-right">Link views</th>
+                        <th class="text-right">Entry fee</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse ($contests as $contest)
+                        <tr>
+                            <td>
+                                <strong>{{ $contest->title }}</strong>
+                                <div class="text-muted small">{{ $contest->organizer ?: 'Organizer not specified' }} / {{ $contest->country?->name ?? 'Global' }}</div>
+                            </td>
+                            <td>{{ $contest->category?->name ?? 'Open call' }}</td>
+                            <td><span class="badge badge-{{ $contest->status === 'published' ? 'success' : 'secondary' }}">{{ ucfirst($contest->status) }}</span></td>
+                            <td>{{ $contest->deadline?->format('Y-m-d') ?? 'Rolling' }}</td>
+                            <td class="text-right font-weight-bold">{{ number_format($contest->visits_count) }}</td>
+                            <td class="text-right">{{ number_format($contest->link_views_count) }}</td>
+                            <td class="text-right">{{ $contest->entry_fee > 0 ? $contest->currency.' '.$contest->entry_fee : 'Free' }}</td>
+                            <td class="text-right">
+                                <div class="btn-group btn-group-sm" role="group" aria-label="Contest actions">
+                                    <a class="btn btn-outline-primary" href="{{ route('admin.contests.edit', $contest) }}">Edit</a>
+                                    <form method="post" action="{{ route('admin.contests.destroy', $contest) }}" onsubmit="return confirm('Delete this contest? This action cannot be undone.');">
+                                        @csrf
+                                        @method('delete')
+                                        <button class="btn btn-outline-danger" type="submit">Delete</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td class="text-center text-muted py-4" colspan="8">No contests found.</td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+
+            <div class="d-flex justify-content-between align-items-center">
+                <div class="text-muted small">
+                    Showing {{ $contests->firstItem() ?? 0 }}-{{ $contests->lastItem() ?? 0 }} of {{ $contests->total() }} contests
+                </div>
+                {{ $contests->links() }}
+            </div>
+        </div>
+    </div>
+@endsection
