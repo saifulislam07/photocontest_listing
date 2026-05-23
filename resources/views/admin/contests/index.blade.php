@@ -2,8 +2,14 @@
 
 @section('title', 'Contests')
 
+@section('css')
+    @include('admin.partials.responsive-css')
+@endsection
+
+@include('admin.partials.delete-confirmation')
+
 @section('content_header')
-    <div class="d-flex justify-content-between align-items-center">
+    <div class="admin-page-heading">
         <h1>Contests</h1>
         <a class="btn btn-primary" href="{{ route('admin.contests.create') }}">New contest</a>
     </div>
@@ -31,7 +37,7 @@
                     <x-adminlte-input name="deadline_to" type="date" label="Deadline to" value="{{ request('deadline_to') }}" />
                 </div>
                 <div class="col-md-2 d-flex align-items-end">
-                    <div class="form-group w-100">
+                    <div class="form-group w-100 admin-filter-actions">
                         <button class="btn btn-primary btn-block" type="submit">Search</button>
                         <a class="btn btn-outline-secondary btn-block mt-2" href="{{ route('admin.contests.index') }}">Reset</a>
                     </div>
@@ -42,9 +48,19 @@
 
     <div class="card">
         <div class="card-body table-responsive">
+            <form id="bulk-delete-contests" method="post" action="{{ route('admin.contests.bulk-destroy') }}" data-bulk-delete-form>
+                @csrf
+                @method('delete')
+            </form>
+            <div class="admin-bulk-actions">
+                <button class="btn btn-outline-danger" type="submit" form="bulk-delete-contests">Delete selected</button>
+            </div>
             <table class="table table-striped table-hover">
                 <thead>
                     <tr>
+                        <th class="admin-row-check">
+                            <input type="checkbox" data-check-all="contests" aria-label="Select all contests">
+                        </th>
                         <th>Title</th>
                         <th>Category</th>
                         <th>Status</th>
@@ -59,6 +75,9 @@
                     @forelse ($contests as $contest)
                         <tr>
                             <td>
+                                <input type="checkbox" name="ids[]" value="{{ $contest->id }}" form="bulk-delete-contests" data-check-group="contests" aria-label="Select {{ $contest->title }}">
+                            </td>
+                            <td>
                                 <strong>{{ $contest->title }}</strong>
                                 <div class="text-muted small">{{ $contest->organizer ?: 'Organizer not specified' }} / {{ $contest->country?->name ?? 'Global' }}</div>
                             </td>
@@ -69,9 +88,9 @@
                             <td class="text-right">{{ number_format($contest->link_views_count) }}</td>
                             <td class="text-right">{{ $contest->entry_fee > 0 ? $contest->currency.' '.$contest->entry_fee : 'Free' }}</td>
                             <td class="text-right">
-                                <div class="btn-group btn-group-sm" role="group" aria-label="Contest actions">
+                                <div class="admin-table-actions" role="group" aria-label="Contest actions">
                                     <a class="btn btn-outline-primary" href="{{ route('admin.contests.edit', $contest) }}">Edit</a>
-                                    <form method="post" action="{{ route('admin.contests.destroy', $contest) }}" onsubmit="return confirm('Delete this contest? This action cannot be undone.');">
+                                    <form method="post" action="{{ route('admin.contests.destroy', $contest) }}" data-delete-form data-confirm-title="Delete this contest?" data-confirm-text="This action cannot be undone.">
                                         @csrf
                                         @method('delete')
                                         <button class="btn btn-outline-danger" type="submit">Delete</button>
@@ -81,13 +100,13 @@
                         </tr>
                     @empty
                         <tr>
-                            <td class="text-center text-muted py-4" colspan="8">No contests found.</td>
+                            <td class="text-center text-muted py-4" colspan="9">No contests found.</td>
                         </tr>
                     @endforelse
                 </tbody>
             </table>
 
-            <div class="d-flex justify-content-between align-items-center">
+            <div class="admin-pagination-footer">
                 <div class="text-muted small">
                     Showing {{ $contests->firstItem() ?? 0 }}-{{ $contests->lastItem() ?? 0 }} of {{ $contests->total() }} contests
                 </div>

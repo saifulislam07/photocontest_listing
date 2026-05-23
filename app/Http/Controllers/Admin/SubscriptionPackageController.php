@@ -75,4 +75,16 @@ class SubscriptionPackageController extends Controller
 
         return back()->with('status', 'Package deleted.');
     }
+
+    public function bulkDestroy(Request $request)
+    {
+        $data = $request->validate([
+            'ids' => ['required', 'array', 'min:1'],
+            'ids.*' => ['integer', 'exists:subscription_packages,id'],
+        ]);
+
+        SubscriptionPackage::whereIn('id', $data['ids'])->delete();
+
+        return back()->with('status', count($data['ids']).' packages deleted.');
+    }
 }

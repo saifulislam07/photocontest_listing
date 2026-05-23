@@ -22,6 +22,7 @@
                 <a href="{{ route('contests.deadline-soon') }}">Deadline Soon</a>
                 <a href="{{ route('blog.index') }}">Blog</a>
                 <a href="{{ route('pricing') }}">Pricing</a>
+                <a href="{{ route('contests.submit') }}">Submit Contest</a>
             </nav>
             <div class="header-actions">
                 @auth

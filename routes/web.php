@@ -1,8 +1,11 @@
 <?php
 
 use App\Http\Controllers\Admin\ContestController as AdminContestController;
+use App\Http\Controllers\Admin\ContestSiteController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
-use App\Http\Controllers\Admin\ScrapingSourceController;
+use App\Http\Controllers\Admin\AdvertisementController as AdminAdvertisementController;
+use App\Http\Controllers\Admin\EmailMarketingController;
+use App\Http\Controllers\Admin\MemberController;
 use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Admin\SubscriptionPackageController as AdminSubscriptionPackageController;
 use App\Http\Controllers\Frontend\BlogController;
@@ -19,6 +22,8 @@ Route::get('/contests', [ContestController::class, 'index'])->name('contests.ind
 Route::get('/contests/free', [ContestController::class, 'free'])->name('contests.free');
 Route::get('/contests/paid', [ContestController::class, 'paid'])->name('contests.paid');
 Route::get('/contests/deadline-soon', [ContestController::class, 'deadlineSoon'])->name('contests.deadline-soon');
+Route::get('/submit-contest', [ContestController::class, 'createSubmission'])->name('contests.submit');
+Route::post('/submit-contest', [ContestController::class, 'storeSubmission'])->name('contests.submit.store');
 Route::get('/contests/{contest:slug}', [ContestController::class, 'show'])->name('contests.show');
 Route::get('/contests/{contest:slug}/submission-link', [ContestController::class, 'submissionLink'])
     ->middleware('contest.link.access')
@@ -47,11 +52,22 @@ Route::prefix('admin')
     ->middleware(['auth', 'role:Super Admin|Admin|Editor|Moderator'])
     ->group(function () {
         Route::get('/', AdminDashboardController::class)->name('dashboard');
+        Route::delete('contests/bulk-delete', [AdminContestController::class, 'bulkDestroy'])->name('contests.bulk-destroy');
         Route::resource('contests', AdminContestController::class);
-        Route::resource('subscription-packages', AdminSubscriptionPackageController::class);
-        Route::resource('scraping-sources', ScrapingSourceController::class)->parameters([
-            'scraping-sources' => 'contest_source',
+        Route::delete('contest-sites/bulk-delete', [ContestSiteController::class, 'bulkDestroy'])->name('contest-sites.bulk-destroy');
+        Route::resource('contest-sites', ContestSiteController::class)->except('show')->parameters([
+            'contest-sites' => 'contest_site',
         ]);
+        Route::get('members', [MemberController::class, 'index'])->name('members.index');
+        Route::get('email-marketing', [EmailMarketingController::class, 'index'])->name('email-marketing.index');
+        Route::post('email-marketing/subscribers', [EmailMarketingController::class, 'storeSubscriber'])->name('email-marketing.subscribers.store');
+        Route::post('email-marketing/import-members', [EmailMarketingController::class, 'importMembers'])->name('email-marketing.import-members');
+        Route::post('email-marketing/campaigns', [EmailMarketingController::class, 'storeCampaign'])->name('email-marketing.campaigns.store');
+        Route::delete('email-marketing/subscribers/{subscriber}', [EmailMarketingController::class, 'destroySubscriber'])->name('email-marketing.subscribers.destroy');
+        Route::delete('advertisements/bulk-delete', [AdminAdvertisementController::class, 'bulkDestroy'])->name('advertisements.bulk-destroy');
+        Route::resource('advertisements', AdminAdvertisementController::class)->except('show');
+        Route::delete('subscription-packages/bulk-delete', [AdminSubscriptionPackageController::class, 'bulkDestroy'])->name('subscription-packages.bulk-destroy');
+        Route::resource('subscription-packages', AdminSubscriptionPackageController::class);
         Route::get('settings', [SettingController::class, 'edit'])->name('settings.edit');
         Route::put('settings', [SettingController::class, 'update'])->name('settings.update');
     });

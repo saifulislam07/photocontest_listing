@@ -3,9 +3,9 @@
 namespace Database\Seeders;
 
 use App\Models\BlogPost;
+use App\Models\Advertisement;
 use App\Models\Category;
 use App\Models\Contest;
-use App\Models\ContestSource;
 use App\Models\Country;
 use App\Models\Menu;
 use App\Models\MenuItem;
@@ -72,11 +72,6 @@ class PlatformDemoSeeder extends Seeder
                 $name => Tag::updateOrCreate(['slug' => Str::slug($name)], ['name' => $name]),
             ]);
 
-        $source = ContestSource::updateOrCreate(
-            ['url' => 'https://example.com/photo-contests'],
-            ['name' => 'Example Contest Source', 'parser' => 'generic', 'is_active' => true]
-        );
-
         $contestRows = [
             [
                 'title' => 'Global Documentary Photography Award',
@@ -142,13 +137,11 @@ class PlatformDemoSeeder extends Seeder
 
         foreach ($contestRows as $index => $row) {
             $sourceUrl = 'https://example.com/photo-contests/'.Str::slug($row['title']);
-            $hash = Contest::sourceHash($row['title'], $row['organizer'], $row['deadline'], $sourceUrl);
             $contest = Contest::updateOrCreate(
-                ['source_hash' => $hash],
+                ['slug' => Str::slug($row['title'])],
                 [
                     'category_id' => $categories[$row['category']]->id,
                     'country_id' => $countries[$row['country']]->id,
-                    'contest_source_id' => $source->id,
                     'title' => $row['title'],
                     'slug' => Str::slug($row['title']),
                     'organizer' => $row['organizer'],
@@ -280,6 +273,26 @@ class PlatformDemoSeeder extends Seeder
             SeoSetting::updateOrCreate(
                 ['route_name' => $routeName],
                 ['meta_title' => $title, 'meta_description' => $description, 'meta_keywords' => 'photography contests, grants, awards, open calls']
+            );
+        }
+
+        foreach ([
+            'home_hero' => 'Sponsored Spotlight: Portfolio Review Week',
+            'home_featured' => 'Sponsored: Global Photo Gear Awards',
+            'home_sidebar' => 'Partner: Print Lab for Contest Entries',
+            'contests_top' => 'Sponsored: International Open Call Network',
+            'contests_sidebar' => 'Partner: Deadline Reminder Toolkit',
+            'contest_detail_sidebar' => 'Sponsored: Pro Submission Checklist',
+        ] as $placement => $name) {
+            Advertisement::updateOrCreate(
+                ['placement' => $placement, 'name' => $name],
+                [
+                    'image_path' => null,
+                    'target_url' => 'https://example.com/sponsors/'.Str::slug($name),
+                    'is_active' => true,
+                    'starts_at' => now()->subDay(),
+                    'ends_at' => now()->addMonths(6),
+                ]
             );
         }
     }

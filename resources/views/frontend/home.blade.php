@@ -25,6 +25,12 @@
         </div>
     </section>
 
+    <section class="sponsor-section">
+        <div class="container">
+            @include('frontend.partials.sponsor', ['ads' => $sponsors->get('home_hero'), 'layout' => 'band'])
+        </div>
+    </section>
+
     <section class="directory-tabs">
         <div class="container">
             <a href="{{ route('contests.index') }}">All Contests</a>
@@ -32,7 +38,7 @@
             <a href="{{ route('contests.free') }}">Free Contests</a>
             <a href="{{ route('contests.paid') }}">Paid Contests</a>
             <a href="{{ route('pricing') }}">Pricing</a>
-            <a href="{{ url('/pages/contact-us') }}">Submit Contest</a>
+            <a href="{{ route('contests.submit') }}">Submit Contest</a>
         </div>
     </section>
 
@@ -54,26 +60,32 @@
                     @endforelse
                 </div>
 
+                @include('frontend.partials.sponsor', ['ads' => $sponsors->get('home_featured'), 'layout' => 'inline'])
+
                 <div class="section-heading compact-heading">
                     <div>
                         <p class="eyebrow">Fresh additions</p>
                         <h2>New photography competitions</h2>
                     </div>
                 </div>
-                <div class="directory-list">
+                <div class="directory-list fresh-list">
                     @foreach ($featuredContests->skip(2) as $contest)
                         <a href="{{ route('contests.show', $contest) }}">
                             <span>
                                 <strong>{{ $contest->title }}</strong>
                                 <small>{{ $contest->category?->name ?? 'Open call' }} / {{ $contest->country?->name ?? 'Global' }}</small>
                             </span>
-                            <em>{{ $contest->deadline ? $contest->deadline->format('M d, Y') : 'Rolling' }}</em>
+                            <em>
+                                <span>{{ $contest->deadline ? $contest->deadline->diffForHumans(null, true).' left' : 'Open' }}</span>
+                                {{ $contest->deadline ? $contest->deadline->format('M d, Y') : 'Rolling' }}
+                            </em>
                         </a>
                     @endforeach
                 </div>
             </main>
 
             <aside class="directory-sidebar">
+                @include('frontend.partials.sponsor', ['ads' => $sponsors->get('home_sidebar'), 'layout' => 'sidebar'])
                 <div class="sidebar-block">
                     <p class="eyebrow">Closing soon</p>
                     <div class="closing-list">

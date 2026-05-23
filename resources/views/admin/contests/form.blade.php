@@ -2,8 +2,14 @@
 
 @section('title', $contest->exists ? 'Edit Contest' : 'New Contest')
 
+@section('css')
+    @include('admin.partials.responsive-css')
+@endsection
+
 @section('content_header')
-    <h1>{{ $contest->exists ? 'Edit Contest' : 'New Contest' }}</h1>
+    <div class="admin-page-heading">
+        <h1>{{ $contest->exists ? 'Edit Contest' : 'New Contest' }}</h1>
+    </div>
 @endsection
 
 @section('content')
@@ -13,12 +19,32 @@
         <div class="card"><div class="card-body">
             <x-adminlte-input name="title" label="Title" value="{{ old('title', $contest->title) }}" required />
             <x-adminlte-input name="organizer" label="Organizer" value="{{ old('organizer', $contest->organizer) }}" />
+            <x-adminlte-select name="category_id" label="Category">
+                <option value="">Open call</option>
+                @foreach ($categories as $category)
+                    <option value="{{ $category->id }}" @selected(old('category_id', $contest->category_id) == $category->id)>{{ $category->name }}</option>
+                @endforeach
+            </x-adminlte-select>
+            <x-adminlte-select name="country_id" label="Country">
+                <option value="">Global</option>
+                @foreach ($countries as $country)
+                    <option value="{{ $country->id }}" @selected(old('country_id', $contest->country_id) == $country->id)>{{ $country->name }}</option>
+                @endforeach
+            </x-adminlte-select>
             <x-adminlte-input name="deadline" type="date" label="Deadline" value="{{ old('deadline', $contest->deadline?->format('Y-m-d')) }}" />
             <x-adminlte-input name="entry_fee" type="number" step="0.01" label="Entry fee" value="{{ old('entry_fee', $contest->entry_fee ?? 0) }}" />
             <x-adminlte-input name="currency" label="Currency" value="{{ old('currency', $contest->currency ?? 'USD') }}" />
+            <x-adminlte-input name="prize" label="Prize" value="{{ old('prize', $contest->prize) }}" />
             <x-adminlte-input name="submission_url" label="Submission URL" value="{{ old('submission_url', $contest->submission_url) }}" />
             <x-adminlte-input name="official_url" label="Official URL" value="{{ old('official_url', $contest->official_url) }}" />
+            <x-adminlte-input name="source_url" label="Source / backlink URL" value="{{ old('source_url', $contest->source_url) }}" />
+            <x-adminlte-input name="banner_path" label="Banner path" value="{{ old('banner_path', $contest->banner_path) }}" />
             <x-adminlte-textarea name="description" label="Description">{{ old('description', $contest->description) }}</x-adminlte-textarea>
+            <x-adminlte-textarea name="eligibility" label="Eligibility">{{ old('eligibility', $contest->eligibility) }}</x-adminlte-textarea>
+            <x-adminlte-textarea name="rules" label="Rules / copyright terms">{{ old('rules', $contest->rules) }}</x-adminlte-textarea>
+            <x-adminlte-input name="seo_title" label="SEO title / teaser" value="{{ old('seo_title', $contest->seo_title) }}" />
+            <x-adminlte-textarea name="seo_description" label="SEO description / short description">{{ old('seo_description', $contest->seo_description) }}</x-adminlte-textarea>
+            <x-adminlte-textarea name="seo_keywords" label="SEO keywords">{{ old('seo_keywords', $contest->seo_keywords) }}</x-adminlte-textarea>
             <x-adminlte-select name="status" label="Status">
                 @foreach (['pending', 'published', 'archived', 'rejected'] as $status)
                     <option value="{{ $status }}" @selected(old('status', $contest->status ?: 'pending') === $status)>{{ ucfirst($status) }}</option>

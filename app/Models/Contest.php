@@ -7,7 +7,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use Illuminate\Support\Str;
 
 class Contest extends Model
 {
@@ -24,11 +23,6 @@ class Contest extends Model
         ];
     }
 
-    public static function sourceHash(string $title, ?string $organizer, ?string $deadline, ?string $sourceUrl): string
-    {
-        return hash('sha256', Str::lower(trim($title.'|'.$organizer.'|'.$deadline.'|'.$sourceUrl)));
-    }
-
     public function category(): BelongsTo
     {
         return $this->belongsTo(Category::class);
@@ -37,11 +31,6 @@ class Contest extends Model
     public function country(): BelongsTo
     {
         return $this->belongsTo(Country::class);
-    }
-
-    public function source(): BelongsTo
-    {
-        return $this->belongsTo(ContestSource::class, 'contest_source_id');
     }
 
     public function tags(): BelongsToMany

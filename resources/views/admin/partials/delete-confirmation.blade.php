@@ -1,0 +1,75 @@
+@section('plugins.Sweetalert2', true)
+
+@push('js')
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const confirmSubmit = function (form, options) {
+                if (typeof Swal === 'undefined') {
+                    form.submit();
+                    return;
+                }
+
+                Swal.fire({
+                    title: options.title,
+                    text: options.text,
+                    type: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#dc3545',
+                    confirmButtonText: options.confirmButtonText || 'Delete',
+                    cancelButtonText: 'Cancel',
+                }).then(function (result) {
+                    if (result.value) {
+                        form.submit();
+                    }
+                });
+            };
+
+            document.querySelectorAll('[data-delete-form]').forEach(function (form) {
+                form.addEventListener('submit', function (event) {
+                    event.preventDefault();
+
+                    confirmSubmit(form, {
+                        title: form.dataset.confirmTitle || 'Delete this item?',
+                        text: form.dataset.confirmText || 'This action cannot be undone.',
+                    });
+                });
+            });
+
+            document.querySelectorAll('[data-bulk-delete-form]').forEach(function (form) {
+                form.addEventListener('submit', function (event) {
+                    event.preventDefault();
+
+                    const selected = Array.from(form.elements).filter(function (element) {
+                        return element.name === 'ids[]' && element.checked;
+                    }).length;
+
+                    if (! selected) {
+                        if (typeof Swal === 'undefined') {
+                            alert('Please select at least one item.');
+                            return;
+                        }
+
+                        Swal.fire('Nothing selected', 'Please select at least one item.', 'info');
+                        return;
+                    }
+
+                    confirmSubmit(form, {
+                        title: 'Delete selected items?',
+                        text: selected + ' selected item(s) will be deleted.',
+                        confirmButtonText: 'Delete selected',
+                    });
+                });
+            });
+
+            document.querySelectorAll('[data-check-all]').forEach(function (checkbox) {
+                checkbox.addEventListener('change', function () {
+                    const target = checkbox.dataset.checkAll;
+
+                    document.querySelectorAll('[data-check-group="' + target + '"]').forEach(function (item) {
+                        item.checked = checkbox.checked;
+                    });
+                });
+            });
+        });
+    </script>
+@endpush

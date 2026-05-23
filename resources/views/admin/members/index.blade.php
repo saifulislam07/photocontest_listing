@@ -1,0 +1,112 @@
+@extends('adminlte::page')
+
+@section('title', 'Members')
+
+@section('css')
+    @include('admin.partials.responsive-css')
+@endsection
+
+@section('content_header')
+    <div class="admin-page-heading">
+        <h1>Members</h1>
+    </div>
+@endsection
+
+@section('content')
+    <div class="card">
+        <div class="card-body">
+            <form class="row" method="get" action="{{ route('admin.members.index') }}">
+                <div class="col-md-4">
+                    <x-adminlte-input name="q" label="Search" placeholder="Name or email" value="{{ request('q') }}" />
+                </div>
+                <div class="col-md-3">
+                    <x-adminlte-select name="role" label="Role">
+                        <option value="">All roles</option>
+                        @foreach ($roles as $role)
+                            <option value="{{ $role }}" @selected(request('role') === $role)>{{ $role }}</option>
+                        @endforeach
+                    </x-adminlte-select>
+                </div>
+                <div class="col-md-3">
+                    <x-adminlte-select name="email_status" label="Email">
+                        <option value="">All email status</option>
+                        <option value="verified" @selected(request('email_status') === 'verified')>Verified</option>
+                        <option value="unverified" @selected(request('email_status') === 'unverified')>Unverified</option>
+                    </x-adminlte-select>
+                </div>
+                <div class="col-md-2 d-flex align-items-end">
+                    <div class="form-group w-100 admin-filter-actions">
+                        <button class="btn btn-primary" type="submit">Filter</button>
+                        <a class="btn btn-outline-secondary mt-2" href="{{ route('admin.members.index') }}">Reset</a>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-body table-responsive">
+            <table class="table table-striped table-hover">
+                <thead>
+                    <tr>
+                        <th>Member</th>
+                        <th>Roles</th>
+                        <th>Subscription</th>
+                        <th class="text-right">Favorites</th>
+                        <th class="text-right">Link views</th>
+                        <th>Joined</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse ($members as $member)
+                        @php
+                            $activeSubscription = $member->subscriptions
+                                ->where('status', 'active')
+                                ->where('ends_at', '>=', now())
+                                ->sortByDesc('ends_at')
+                                ->first();
+                        @endphp
+                        <tr>
+                            <td>
+                                <strong>{{ $member->name }}</strong>
+                                <div class="text-muted small">{{ $member->email }}</div>
+                                <span class="badge badge-{{ $member->email_verified_at ? 'success' : 'secondary' }}">
+                                    {{ $member->email_verified_at ? 'Verified' : 'Unverified' }}
+                                </span>
+                            </td>
+                            <td>
+                                @forelse ($member->roles as $role)
+                                    <span class="badge badge-info">{{ $role->name }}</span>
+                                @empty
+                                    <span class="text-muted">No role</span>
+                                @endforelse
+                            </td>
+                            <td>
+                                @if ($activeSubscription)
+                                    <strong>{{ $activeSubscription->package?->name ?? 'Package removed' }}</strong>
+                                    <div class="small text-muted">Until {{ $activeSubscription->ends_at?->format('Y-m-d') }}</div>
+                                @else
+                                    <span class="text-muted">No active plan</span>
+                                @endif
+                            </td>
+                            <td class="text-right">{{ number_format($member->favorite_contests_count) }}</td>
+                            <td class="text-right">{{ number_format($member->link_view_logs_count) }}</td>
+                            <td>{{ $member->created_at?->format('Y-m-d') }}</td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td class="text-center text-muted py-4" colspan="6">No members found.</td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+
+            <div class="admin-pagination-footer">
+                <div class="text-muted small">
+                    Showing {{ $members->firstItem() ?? 0 }}-{{ $members->lastItem() ?? 0 }} of {{ $members->total() }} members
+                </div>
+                {{ $members->links() }}
+            </div>
+        </div>
+    </div>
+@endsection

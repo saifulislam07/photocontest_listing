@@ -1,7 +1,13 @@
 @extends('adminlte::page')
 
+@section('css')
+    @include('admin.partials.responsive-css')
+@endsection
+
 @section('content_header')
-    <h1>{{ $package->exists ? 'Edit Package' : 'New Package' }}</h1>
+    <div class="admin-page-heading">
+        <h1>{{ $package->exists ? 'Edit Package' : 'New Package' }}</h1>
+    </div>
 @endsection
 
 @section('content')

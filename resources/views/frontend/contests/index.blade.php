@@ -23,6 +23,8 @@
     <section class="section section-white">
         <div class="container directory-layout">
             <main>
+                @include('frontend.partials.sponsor', ['ads' => ($sponsors ?? collect())->get('contests_top'), 'layout' => 'inline'])
+
                 <div class="directory-list contest-directory-list">
                     @forelse ($contests as $contest)
                         <a href="{{ route('contests.show', $contest) }}">
@@ -39,6 +41,7 @@
                 <div class="pagination-wrap">{{ $contests->links() }}</div>
             </main>
             <aside class="directory-sidebar">
+                @include('frontend.partials.sponsor', ['ads' => ($sponsors ?? collect())->get('contests_sidebar'), 'layout' => 'sidebar'])
                 <div class="sidebar-block">
                     <p class="eyebrow">Quick links</p>
                     <div class="theme-cloud">

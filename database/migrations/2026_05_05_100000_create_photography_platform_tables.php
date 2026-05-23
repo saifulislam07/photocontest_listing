@@ -33,22 +33,10 @@ return new class extends Migration
             $table->timestamps();
         });
 
-        Schema::create('contest_sources', function (Blueprint $table) {
-            $table->id();
-            $table->string('name');
-            $table->string('url')->unique();
-            $table->string('parser')->default('generic');
-            $table->json('selectors')->nullable();
-            $table->boolean('is_active')->default(true);
-            $table->timestamp('last_scraped_at')->nullable();
-            $table->timestamps();
-        });
-
         Schema::create('contests', function (Blueprint $table) {
             $table->id();
             $table->foreignId('category_id')->nullable()->constrained()->nullOnDelete();
             $table->foreignId('country_id')->nullable()->constrained()->nullOnDelete();
-            $table->foreignId('contest_source_id')->nullable()->constrained()->nullOnDelete();
             $table->string('title');
             $table->string('slug')->unique();
             $table->string('organizer')->nullable();
@@ -66,7 +54,6 @@ return new class extends Migration
             $table->text('seo_description')->nullable();
             $table->text('seo_keywords')->nullable();
             $table->string('source_url')->nullable();
-            $table->string('source_hash')->unique();
             $table->enum('status', ['pending', 'published', 'archived', 'rejected'])->default('pending')->index();
             $table->timestamp('published_at')->nullable();
             $table->timestamps();
@@ -77,18 +64,6 @@ return new class extends Migration
             $table->foreignId('contest_id')->constrained()->cascadeOnDelete();
             $table->foreignId('tag_id')->constrained()->cascadeOnDelete();
             $table->primary(['contest_id', 'tag_id']);
-        });
-
-        Schema::create('scraped_logs', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('contest_source_id')->nullable()->constrained()->nullOnDelete();
-            $table->foreignId('contest_id')->nullable()->constrained()->nullOnDelete();
-            $table->string('source_url')->nullable();
-            $table->string('source_hash')->nullable()->index();
-            $table->enum('status', ['created', 'updated', 'duplicate', 'failed'])->default('created');
-            $table->text('message')->nullable();
-            $table->json('payload')->nullable();
-            $table->timestamps();
         });
 
         Schema::create('subscription_packages', function (Blueprint $table) {
@@ -250,10 +225,8 @@ return new class extends Migration
         Schema::dropIfExists('payments');
         Schema::dropIfExists('user_subscriptions');
         Schema::dropIfExists('subscription_packages');
-        Schema::dropIfExists('scraped_logs');
         Schema::dropIfExists('contest_tag');
         Schema::dropIfExists('contests');
-        Schema::dropIfExists('contest_sources');
         Schema::dropIfExists('tags');
         Schema::dropIfExists('countries');
         Schema::dropIfExists('categories');

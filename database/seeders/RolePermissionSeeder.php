@@ -16,14 +16,16 @@ class RolePermissionSeeder extends Seeder
     {
         $permissions = [
             'Manage users',
+            'Manage email marketing',
             'Manage roles',
             'Manage contests',
+            'Manage contest sites',
             'Publish contests',
             'Manage subscriptions',
             'Manage payments',
+            'Manage advertisements',
             'Manage settings',
             'Manage SEO',
-            'Manage scraping sources',
             'Manage API settings',
             'View reports',
         ];
@@ -35,8 +37,8 @@ class RolePermissionSeeder extends Seeder
         $roleMap = [
             'Super Admin' => $permissions,
             'Admin' => $permissions,
-            'Editor' => ['Manage contests', 'Publish contests', 'Manage SEO'],
-            'Moderator' => ['Manage contests', 'Manage scraping sources'],
+            'Editor' => ['Manage contests', 'Manage contest sites', 'Publish contests', 'Manage SEO'],
+            'Moderator' => ['Manage contests', 'Manage contest sites'],
             'Subscriber' => [],
             'Free User' => [],
         ];

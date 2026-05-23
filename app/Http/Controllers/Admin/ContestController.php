@@ -63,7 +63,6 @@ class ContestController extends Controller
     {
         $data = $request->validated();
         $data['slug'] = Str::slug($data['title']);
-        $data['source_hash'] = Contest::sourceHash($data['title'], $data['organizer'] ?? null, $data['deadline'] ?? null, $data['source_url'] ?? $data['official_url'] ?? null);
         $data['published_at'] = ($data['status'] ?? null) === 'published' ? now() : null;
 
         Contest::create($data);
@@ -112,5 +111,17 @@ class ContestController extends Controller
         Contest::findOrFail($id)->delete();
 
         return back()->with('status', 'Contest deleted.');
+    }
+
+    public function bulkDestroy(Request $request)
+    {
+        $data = $request->validate([
+            'ids' => ['required', 'array', 'min:1'],
+            'ids.*' => ['integer', 'exists:contests,id'],
+        ]);
+
+        Contest::whereIn('id', $data['ids'])->delete();
+
+        return back()->with('status', count($data['ids']).' contests deleted.');
     }
 }

@@ -315,9 +315,24 @@ return [
             'icon' => 'fas fa-fw fa-camera',
         ],
         [
-            'text' => 'Scraping Sources',
-            'route' => 'admin.scraping-sources.index',
-            'icon' => 'fas fa-fw fa-spider',
+            'text' => 'Contest Sites',
+            'route' => 'admin.contest-sites.index',
+            'icon' => 'fas fa-fw fa-link',
+        ],
+        [
+            'text' => 'Members',
+            'route' => 'admin.members.index',
+            'icon' => 'fas fa-fw fa-users',
+        ],
+        [
+            'text' => 'Email Marketing',
+            'route' => 'admin.email-marketing.index',
+            'icon' => 'fas fa-fw fa-envelope',
+        ],
+        [
+            'text' => 'Sponsors',
+            'route' => 'admin.advertisements.index',
+            'icon' => 'fas fa-fw fa-ad',
         ],
         [
             'text' => 'Subscription Packages',
