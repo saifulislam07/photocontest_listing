@@ -7,9 +7,10 @@ use App\Http\Requests\PublicContestSubmissionRequest;
 use App\Models\Advertisement;
 use App\Models\Category;
 use App\Models\Contest;
-use App\Models\ContestViewLog;
 use App\Models\Country;
 use App\Services\SubscriptionAccessService;
+use App\Support\ContestSearch;
+use App\Support\ContestViews;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
@@ -19,7 +20,7 @@ class ContestController extends Controller
     {
         $contests = Contest::with(['category', 'country'])
             ->where('status', 'published')
-            ->when($request->filled('q'), fn ($query) => $query->where('title', 'like', '%'.$request->q.'%'))
+            ->when($request->filled('q'), fn ($query) => ContestSearch::apply($query, (string) $request->q))
             ->latest('published_at')
             ->paginate(12)
             ->withQueryString();
@@ -34,12 +35,7 @@ class ContestController extends Controller
     {
         abort_unless($contest->status === 'published', 404);
 
-        ContestViewLog::create([
-            'user_id' => $request->user()?->id,
-            'contest_id' => $contest->id,
-            'ip_address' => $request->ip(),
-            'user_agent' => $request->userAgent(),
-        ]);
+        ContestViews::record($contest, $request);
 
         return view('frontend.contests.show', compact('contest'));
     }

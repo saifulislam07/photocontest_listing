@@ -610,19 +610,31 @@ scheduled job (প্রতি ১ মিনিট) → LRANGE + LTRIM → এ�
 
 > সময়ের হিসাব ১ জন full-stack ডেভেলপারের ধরে। ২ জন হলে Phase 1 আর 2 সমান্তরালে চলতে পারে।
 
-### Phase 0 — Foundation ও Quick Wins *(১–২ সপ্তাহ)*
+### Phase 0 — Foundation ও Quick Wins ✅ *(সম্পন্ন — 2026-09-09)*
 **লক্ষ্য:** React লেখার আগেই backend-কে API-ready ও স্কেল-সেফ করা।
 
-- [ ] Redis চালু — `CACHE_STORE`, `QUEUE_CONNECTION`, `SESSION_DRIVER` = redis; Horizon ইনস্টল
-- [ ] §6.1-এর সব index migration + `whereDate` ফিক্স
-- [ ] `payments` unique constraint + idempotency
-- [ ] CORS + Sanctum config (React origin)
-- [ ] OpenAPI (Scramble) + TS type generation পাইপলাইন
-- [ ] `ErrorCode` enum + envelope-এ `next_cursor`
-- [ ] বিদ্যমান ৪২টা endpoint-এর Feature test
-- [ ] `docs/architecture.md` ঠিক করা (scraping সেকশন কোডের সাথে মেলে না)
+- [x] Redis চালু — `CACHE_STORE`, `QUEUE_CONNECTION`, `SESSION_DRIVER` = redis
+      (`predis` ক্লায়েন্ট; cache/queue/session আলাদা Redis DB-তে)
+- [x] §6.1-এর সব index migration + `whereDate` ফিক্স
+- [x] `payments` unique constraint + `PaymentRecorder` idempotency
+- [x] CORS (`config/cors.php`) + Sanctum expiry/ability + tiered rate limit
+- [x] OpenAPI (Scramble) + TS type generation পাইপলাইন (`npm run api:sync`)
+- [x] `ErrorCode` enum + envelope-এ `next_cursor` (offset fallback সহ)
+- [x] বিদ্যমান ৩৯টা endpoint-এর Feature test (১১১ টেস্ট, ৩৬৭ assertion)
+- [x] `docs/architecture.md` ঠিক করা (scraping সেকশন সরানো হয়েছে)
 
-**Deliverable:** স্থিতিশীল, ডকুমেন্টেড, টেস্ট করা API + generated TS types
+**বোনাস (Phase 3 থেকে এগিয়ে আনা, কারণ এগুলোই সবচেয়ে বড় ব্লকার ছিল):**
+
+- [x] `LIKE '%q%'` → FULLTEXT index + `ContestSearch` (Meilisearch-এ যাওয়ার seam)
+- [x] api-log sampling (১%) + Redis buffer → বাল্ক insert (`telemetry:flush`)
+- [x] contest-view log queue/buffer-এ সরানো
+- [x] log retention job (`telemetry:prune`) + scheduler
+- [x] read replica config (`DB_READ_HOSTS`, sticky)
+- [x] home payload + site settings cache
+
+**যা এখনো বাকি:** Horizon ইনস্টল (Windows-এ `pcntl` নেই, ডিপ্লয় সার্ভারে করতে হবে)
+
+**Deliverable:** স্থিতিশীল, ডকুমেন্টেড, টেস্ট করা API + generated TS types ✅
 
 ### Phase 1 — Public React সাইট *(৪–৬ সপ্তাহ)*
 - [ ] Next.js scaffold, design system (Tailwind + shadcn/ui), layout, header/footer

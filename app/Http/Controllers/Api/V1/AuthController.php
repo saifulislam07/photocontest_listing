@@ -26,11 +26,11 @@ class AuthController extends Controller
         Role::firstOrCreate(['name' => 'Free User']);
         $user->assignRole('Free User');
 
-        return $this->success([
-            'token_type' => 'Bearer',
-            'access_token' => $user->createToken($request->input('device_name', 'mobile-app'))->plainTextToken,
-            'user' => new UserResource($user->load('roles')),
-        ], 'Registered successfully', status: 201);
+        return $this->success(
+            $this->issueToken($user, $request) + ['user' => new UserResource($user->load('roles'))],
+            'Registered successfully',
+            status: 201,
+        );
     }
 
     public function login(LoginRequest $request)
@@ -41,11 +41,36 @@ class AuthController extends Controller
             throw ValidationException::withMessages(['email' => ['Invalid credentials.']]);
         }
 
-        return $this->success([
+        return $this->success(
+            $this->issueToken($user, $request) + ['user' => new UserResource($user->load('roles'))],
+            'Logged in successfully',
+        );
+    }
+
+    /**
+     * Plan §4.2 — tokens minted here carry the 'user' ability only, so a token
+     * from the public app can never be replayed against /api/admin, and they
+     * expire (config/sanctum.php) instead of living forever.
+     *
+     * @return array<string, mixed>
+     */
+    private function issueToken(User $user, Request $request): array
+    {
+        $expiresAt = config('sanctum.expiration')
+            ? now()->addMinutes((int) config('sanctum.expiration'))
+            : null;
+
+        $token = $user->createToken(
+            $request->input('device_name', 'mobile-app'),
+            ['user'],
+            $expiresAt,
+        );
+
+        return [
             'token_type' => 'Bearer',
-            'access_token' => $user->createToken($request->input('device_name', 'mobile-app'))->plainTextToken,
-            'user' => new UserResource($user->load('roles')),
-        ], 'Logged in successfully');
+            'access_token' => $token->plainTextToken,
+            'expires_at' => $expiresAt?->toIso8601String(),
+        ];
     }
 
     public function me(Request $request)

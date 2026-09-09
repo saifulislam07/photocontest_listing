@@ -19,11 +19,11 @@ class AppConfigController extends Controller
                 'maintenance_mode' => app()->isDownForMaintenance(),
                 'force_update' => false,
                 'minimum_version' => null,
-                'support_email' => SiteSetting::where('key', 'support_email')->value('value'),
+                'support_email' => SiteSetting::cachedValue('support_email'),
             ],
             'access' => [
-                'daily_free_link_view_limit' => (int) (SiteSetting::where('key', 'daily_free_link_view_limit')->value('value') ?? 2),
-                'guest_can_view_links' => filter_var(SiteSetting::where('key', 'guest_can_view_links')->value('value') ?? false, FILTER_VALIDATE_BOOLEAN),
+                'daily_free_link_view_limit' => (int) SiteSetting::cachedValue('daily_free_link_view_limit', 2),
+                'guest_can_view_links' => filter_var(SiteSetting::cachedValue('guest_can_view_links', false), FILTER_VALIDATE_BOOLEAN),
             ],
             'tracking' => TrackingSetting::where('is_active', true)->latest()->first(),
             'links' => [

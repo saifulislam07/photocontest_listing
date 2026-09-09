@@ -2,11 +2,15 @@
 
 namespace Tests\Feature;
 
-// use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class ExampleTest extends TestCase
 {
+    // The home page reads contests, so the schema has to exist. Tests now run
+    // against in-memory sqlite instead of the development MySQL database.
+    use RefreshDatabase;
+
     /**
      * A basic test example.
      */

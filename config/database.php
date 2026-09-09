@@ -45,6 +45,27 @@ return [
         'mysql' => [
             'driver' => 'mysql',
             'url' => env('DB_URL'),
+
+            /*
+            | Read/write split (plan §6.4). Set DB_READ_HOSTS to a comma
+            | separated list of replica hosts to send public reads there;
+            | leaving it empty keeps every query on the primary, so this is a
+            | no-op until replicas actually exist.
+            |
+            | 'sticky' matters: after a write, the rest of that request reads
+            | from the primary, so a user never fails to see what they just
+            | saved because of replication lag.
+            */
+            'read' => [
+                'host' => array_values(array_filter(
+                    array_map('trim', explode(',', (string) env('DB_READ_HOSTS', ''))),
+                )) ?: [env('DB_HOST', '127.0.0.1')],
+            ],
+            'write' => [
+                'host' => [env('DB_HOST', '127.0.0.1')],
+            ],
+            'sticky' => env('DB_STICKY', true),
+
             'host' => env('DB_HOST', '127.0.0.1'),
             'port' => env('DB_PORT', '3306'),
             'database' => env('DB_DATABASE', 'laravel'),
@@ -167,6 +188,28 @@ return [
             'password' => env('REDIS_PASSWORD'),
             'port' => env('REDIS_PORT', '6379'),
             'database' => env('REDIS_CACHE_DB', '1'),
+        ],
+
+        /*
+        | Separate logical databases so `cache:clear` can never wipe queued
+        | jobs or log people out (plan §7.3).
+        */
+        'queue' => [
+            'url' => env('REDIS_URL'),
+            'host' => env('REDIS_HOST', '127.0.0.1'),
+            'username' => env('REDIS_USERNAME'),
+            'password' => env('REDIS_PASSWORD'),
+            'port' => env('REDIS_PORT', '6379'),
+            'database' => env('REDIS_QUEUE_DB', '2'),
+        ],
+
+        'session' => [
+            'url' => env('REDIS_URL'),
+            'host' => env('REDIS_HOST', '127.0.0.1'),
+            'username' => env('REDIS_USERNAME'),
+            'password' => env('REDIS_PASSWORD'),
+            'port' => env('REDIS_PORT', '6379'),
+            'database' => env('REDIS_SESSION_DB', '3'),
         ],
 
     ],

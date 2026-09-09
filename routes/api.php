@@ -16,11 +16,16 @@ use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')
     ->as('api.v1.')
-    ->middleware(['api.log', 'throttle:api'])
+    // LogApiRequest is prepended to the whole 'api' group in bootstrap/app.php
+    // so it also sees route-binding failures.
+    ->middleware(['throttle:api'])
     ->group(function () {
-        Route::post('auth/register', [AuthController::class, 'register'])->name('auth.register');
-        Route::post('auth/login', [AuthController::class, 'login'])->name('auth.login');
-        Route::post('auth/forgot-password', [AuthController::class, 'forgotPassword'])->name('auth.forgot-password');
+        // Credential endpoints get their own tight limiter (plan §4.2).
+        Route::middleware('throttle:auth')->group(function () {
+            Route::post('auth/register', [AuthController::class, 'register'])->name('auth.register');
+            Route::post('auth/login', [AuthController::class, 'login'])->name('auth.login');
+            Route::post('auth/forgot-password', [AuthController::class, 'forgotPassword'])->name('auth.forgot-password');
+        });
 
         Route::get('home', HomeController::class)->name('home');
         Route::get('app-config', AppConfigController::class)->name('app-config');
@@ -66,6 +71,8 @@ Route::prefix('v1')
             Route::get('subscriptions/history', [PackageController::class, 'history'])->name('subscriptions.history');
 
             Route::get('link-view-status', [ContestController::class, 'accessStatus'])->name('link-view-status');
-            Route::post('contests/{contest:slug}/unlock-link', [ContestController::class, 'unlockLink'])->name('contests.unlock-link');
+            Route::post('contests/{contest:slug}/unlock-link', [ContestController::class, 'unlockLink'])
+                ->middleware('throttle:unlock')
+                ->name('contests.unlock-link');
         });
     });

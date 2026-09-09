@@ -10,18 +10,51 @@ use App\Models\BlogPost;
 use App\Models\Category;
 use App\Models\Contest;
 use App\Support\ApiResponse;
+use Illuminate\Support\Facades\Cache;
 
 class HomeController extends Controller
 {
     use ApiResponse;
 
+    /**
+     * The home payload is identical for every visitor, so it is computed once
+     * and served from cache (plan §7.2) instead of running four queries per
+     * request. Five minutes is short enough that a newly published contest
+     * shows up quickly.
+     */
     public function __invoke()
     {
-        return $this->success([
-            'featured_contests' => ContestResource::collection(Contest::with(['category', 'country'])->where('status', 'published')->latest('published_at')->take(8)->get()),
-            'deadline_soon' => ContestResource::collection(Contest::with(['category', 'country'])->where('status', 'published')->whereDate('deadline', '>=', today())->orderBy('deadline')->take(8)->get()),
-            'categories' => CategoryResource::collection(Category::where('is_active', true)->withCount('contests')->take(12)->get()),
-            'latest_posts' => BlogPostResource::collection(BlogPost::where('is_published', true)->latest('published_at')->take(4)->get()),
+        $payload = Cache::remember('api:v1:home', now()->addMinutes(5), fn () => [
+            'featured_contests' => ContestResource::collection(
+                Contest::with(['category', 'country'])
+                    ->where('status', 'published')
+                    ->orderByDesc('published_at')
+                    ->orderByDesc('id')
+                    ->take(8)
+                    ->get()
+            )->resolve(),
+
+            // whereDate() would wrap the column in DATE() and defeat the
+            // (status, deadline) index; deadline is already a date column.
+            'deadline_soon' => ContestResource::collection(
+                Contest::with(['category', 'country'])
+                    ->where('status', 'published')
+                    ->where('deadline', '>=', today()->toDateString())
+                    ->orderBy('deadline')
+                    ->orderBy('id')
+                    ->take(8)
+                    ->get()
+            )->resolve(),
+
+            'categories' => CategoryResource::collection(
+                Category::where('is_active', true)->withCount('contests')->take(12)->get()
+            )->resolve(),
+
+            'latest_posts' => BlogPostResource::collection(
+                BlogPost::where('is_published', true)->latest('published_at')->take(4)->get()
+            )->resolve(),
         ]);
+
+        return $this->success($payload);
     }
 }
