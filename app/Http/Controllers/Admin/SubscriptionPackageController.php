@@ -5,8 +5,8 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\SubscriptionPackageRequest;
 use App\Models\SubscriptionPackage;
-use Illuminate\Support\Str;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 
 class SubscriptionPackageController extends Controller
 {
@@ -25,7 +25,7 @@ class SubscriptionPackageController extends Controller
      */
     public function create()
     {
-        return view('admin.subscription-packages.form', ['package' => new SubscriptionPackage()]);
+        return view('admin.subscription-packages.form', ['package' => new SubscriptionPackage]);
     }
 
     /**

@@ -2,8 +2,8 @@
 
 namespace Database\Seeders;
 
-use App\Models\BlogPost;
 use App\Models\Advertisement;
+use App\Models\BlogPost;
 use App\Models\Category;
 use App\Models\Contest;
 use App\Models\Country;

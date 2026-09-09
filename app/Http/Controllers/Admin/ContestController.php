@@ -7,8 +7,8 @@ use App\Http\Requests\ContestRequest;
 use App\Models\Category;
 use App\Models\Contest;
 use App\Models\Country;
-use Illuminate\Support\Str;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 
 class ContestController extends Controller
 {
@@ -50,7 +50,7 @@ class ContestController extends Controller
     public function create()
     {
         return view('admin.contests.form', [
-            'contest' => new Contest(),
+            'contest' => new Contest,
             'categories' => Category::orderBy('name')->get(),
             'countries' => Country::orderBy('name')->get(),
         ]);
