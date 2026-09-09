@@ -1,5 +1,6 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
 import type { User } from "@/lib/types";
@@ -17,8 +18,13 @@ export type SessionState =
  * surrounding page statically rendered and CDN-cacheable.
  */
 export function useSession(): SessionState {
+  const pathname = usePathname();
   const [state, setState] = useState<SessionState>({ status: "loading", user: null });
 
+  // Re-checked on every navigation. The header lives in the root layout, so it
+  // is not remounted when the user moves from /login to /u/dashboard — with an
+  // empty dependency list it would keep showing "Log in" to someone who had
+  // just signed in.
   useEffect(() => {
     const controller = new AbortController();
 
@@ -38,7 +44,7 @@ export function useSession(): SessionState {
       });
 
     return () => controller.abort();
-  }, []);
+  }, [pathname]);
 
   return state;
 }

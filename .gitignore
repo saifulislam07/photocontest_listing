@@ -21,3 +21,6 @@ yarn-error.log
 /.nova
 /.vscode
 /.zed
+
+# Throwaway database for the end-to-end suite
+/database/e2e.sqlite

@@ -26,6 +26,26 @@ npm run dev
 | `npm run api:types` | Regenerate `src/types/api.d.ts` from the API's OpenAPI spec |
 | `npm run typecheck` | `tsc --noEmit` |
 | `npm run lint` | ESLint |
+| `npm run e2e` | Playwright end-to-end suite |
+| `npm run e2e:ui` | The same suite in Playwright's UI mode |
+
+## End-to-end tests
+
+`npm run e2e` starts both servers itself and seeds a throwaway sqlite database
+(`database/e2e.sqlite`), so it never touches development data and needs no
+setup beyond `npm ci` and `npx playwright install chromium`.
+
+It drives the real API rather than a mock, because everything worth covering
+here — the httpOnly cookie relay, the paywall, envelope shapes — lives in the
+seam between the two, which a mock would paper over.
+
+Two things worth knowing when writing tests here:
+
+- **Wait for hydration before interacting.** Playwright's auto-wait proves an
+  element is in the DOM, not that React has taken over. `goto()` in
+  `e2e/helpers.ts` waits for a signal that the client bundle is running.
+- **Scope form selectors to `<main>`.** The footer has its own newsletter
+  input, so an unscoped `getByLabel("Email")` matches two elements.
 
 When the API contract changes, run `npm run api:sync` in the repo root and
 `npm run api:types` here. The build then fails on anything that no longer
@@ -54,6 +74,22 @@ deliberate trade: URL-driven filters are shareable and indexable, which is the
 reason for using Next.js at all. Partial Prerendering would give both — a
 static shell with the filtered results streamed in — and is the natural next
 step for those routes.
+
+### Known issue: soft 404s
+
+`notFound()` on a statically generated route is cached by Next as a prerendered
+**200**, so `/contests/<bad-slug>` serves the not-found page with a success
+status and an hour of `s-maxage`. Users see the right thing; crawlers see a
+soft 404.
+
+Confirmed in a production build — the response carries `x-nextjs-cache: HIT`
+and `x-nextjs-prerender: 1`.
+
+The obvious fix, dropping `generateStaticParams` from those routes, makes them
+render per request and gives up the full-page caching that keeps traffic off
+Laravel. The fetch-level cache in `queries.ts` would still protect the API, so
+it is a real option — but it trades against the core scaling design and is an
+open decision, not something to change silently.
 
 ### Cache invalidation
 

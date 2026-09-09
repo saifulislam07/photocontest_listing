@@ -668,12 +668,22 @@ scheduled job (প্রতি ১ মিনিট) → LRANGE + LTRIM → এ�
 - [x] Reset ইমেইল config-driven (`FRONTEND_URL`) — Blade ফলব্যাক অক্ষত
 - [x] Reset করলে সব টোকেন revoke হয়
 
+**Part D — টেস্ট ও CI ✅:**
+
+- [x] Playwright E2E — ৩৫টা টেস্ট (public/SEO, auth, account, paywall)
+- [x] নিজস্ব throwaway sqlite DB + seed, dev ডেটা ছোঁয় না
+- [x] GitHub Actions CI — PHP 8.2/8.4 ম্যাট্রিক্স, pint, composer audit,
+      web lint/typecheck/build, OpenAPI contract drift চেক, E2E
+- [x] Rate limit config-driven (`config/rate_limits.php`)
+
 **যা এখনো বাকি:**
 
 - [ ] OG image generation (`opengraph-image.tsx`)
 - [ ] Infinite scroll (`useInfiniteQuery` + cursor) — তখনই TanStack Query যোগ হবে
-- [ ] Playwright E2E + Lighthouse CI
+- [ ] Lighthouse CI
 - [ ] Listing/landing রুটে PPR — এখন `searchParams` পড়ায় dynamic
+- [ ] **Soft 404** — statically generated রুটে `notFound()` ২০০ হিসেবে ক্যাশ হয়;
+      ঠিক করতে contest detail-এর full-page ISR ছাড়তে হবে (খোলা সিদ্ধান্ত)
 
 > **§5.3 থেকে সরে আসা:** TanStack Query / React Hook Form / Zod ইনস্টল করা হয়নি।
 > ফর্মগুলো plain `FormData` পোস্ট করে, লিস্ট server-rendered আর mutation-এর পর

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 import { ContestListing } from "@/components/contest/ContestListing";
 import { getContestFilters, getContests } from "@/lib/queries";
-import { toContestQuery } from "../page";
+import { assertPageInRange, toContestQuery } from "../page";
 
 export const revalidate = 300;
 
@@ -21,6 +21,7 @@ export default async function FreeContestsPage({
   searchParams: Promise<SearchParams>;
 }) {
   const params = await searchParams;
+  assertPageInRange(params);
 
   const [listing, filters] = await Promise.all([
     getContests({ ...toContestQuery(params), free: true, paid: undefined }),

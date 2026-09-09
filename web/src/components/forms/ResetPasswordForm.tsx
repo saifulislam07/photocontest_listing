@@ -91,7 +91,7 @@ export function ResetPasswordForm({ token }: { token: string }) {
         Reset links expire, so if this one has, request a fresh one.
       </p>
 
-      <form onSubmit={submit} className="mt-8 space-y-4" noValidate>
+      <form method="post" onSubmit={submit} className="mt-8 space-y-4" noValidate>
         {formError ? (
           <div
             role="alert"

@@ -67,7 +67,7 @@ function ProfileDetailsForm({ user }: { user: User }) {
 
   return (
     <Card title="Profile" description="Your name and sign-in address.">
-      <form onSubmit={submit} className="space-y-4" noValidate>
+      <form method="post" onSubmit={submit} className="space-y-4" noValidate>
         <Banner status={status} savedMessage="Profile saved." />
 
         <Field label="Name" name="name" defaultValue={user.name} errors={errors.name} required />
@@ -135,7 +135,7 @@ function PasswordForm() {
 
   return (
     <Card title="Password" description="Use a password you don't use anywhere else.">
-      <form onSubmit={submit} className="space-y-4" noValidate>
+      <form method="post" onSubmit={submit} className="space-y-4" noValidate>
         <Banner status={status} savedMessage="Password updated." />
 
         <Field
@@ -223,7 +223,7 @@ function DeleteAccountForm() {
           Delete my account
         </button>
       ) : (
-        <form onSubmit={submit} className="space-y-4" noValidate>
+        <form method="post" onSubmit={submit} className="space-y-4" noValidate>
           <Banner status={status} savedMessage="" />
 
           {/* Requiring the password here is what stops a borrowed session or an

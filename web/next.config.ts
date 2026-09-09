@@ -25,6 +25,15 @@ function imageHosts() {
 const nextConfig: NextConfig = {
   reactStrictMode: true,
 
+  /*
+   * The dev server refuses to serve its own chunks to a host it does not
+   * recognise, and 127.0.0.1 is not the same host as localhost to that check.
+   * Without this the client bundle never loads over 127.0.0.1, nothing
+   * hydrates, and every form silently falls back to a native submit. Dev only —
+   * it has no effect on a production build.
+   */
+  allowedDevOrigins: ["127.0.0.1", "localhost"],
+
   // The API tells us what it is; letting Next guess adds nothing and leaks the
   // framework version.
   poweredByHeader: false,

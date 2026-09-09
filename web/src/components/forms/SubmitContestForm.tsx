@@ -87,7 +87,7 @@ export function SubmitContestForm({
   }
 
   return (
-    <form onSubmit={submit} className="mt-8 space-y-5" noValidate>
+    <form method="post" onSubmit={submit} className="mt-8 space-y-5" noValidate>
       {formError ? (
         <p
           role="alert"

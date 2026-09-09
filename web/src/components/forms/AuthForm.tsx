@@ -77,7 +77,11 @@ export function AuthForm({ mode }: { mode: Mode }) {
           : "Free accounts include a daily allowance of submission links."}
       </p>
 
-      <form onSubmit={submit} className="mt-8 space-y-4" noValidate>
+      {/* method="post" matters even though JS handles the submit: if someone
+          submits before React hydrates, the browser falls back to a native
+          submission, and a GET would put their password in the URL — and so
+          into history, referrers and access logs. */}
+      <form method="post" onSubmit={submit} className="mt-8 space-y-4" noValidate>
         {formError ? (
           <p
             role="alert"

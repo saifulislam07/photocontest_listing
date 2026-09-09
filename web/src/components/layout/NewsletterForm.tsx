@@ -53,7 +53,7 @@ export function NewsletterForm() {
   }
 
   return (
-    <form onSubmit={submit} className="mt-4 space-y-2">
+    <form method="post" onSubmit={submit} className="mt-4 space-y-2">
       <div className="flex gap-2">
         <label htmlFor="newsletter-email" className="sr-only">
           Email address

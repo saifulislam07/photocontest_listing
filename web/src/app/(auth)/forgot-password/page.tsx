@@ -51,7 +51,7 @@ export default function ForgotPasswordPage() {
         We&apos;ll email you a link to choose a new one.
       </p>
 
-      <form onSubmit={submit} className="mt-8 space-y-4">
+      <form method="post" onSubmit={submit} className="mt-8 space-y-4">
         <div>
           <label
             htmlFor="email"

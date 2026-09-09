@@ -1,0 +1,160 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  api:
+    name: API (PHP ${{ matrix.php }})
+    runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        # 8.2 is the floor composer.json declares; 8.4 is what runs locally.
+        php: ["8.2", "8.4"]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: mbstring, pdo_sqlite, sqlite3, intl, bcmath
+          coverage: none
+
+      - name: Cache composer packages
+        uses: actions/cache@v4
+        with:
+          path: vendor
+          key: composer-${{ matrix.php }}-${{ hashFiles('composer.lock') }}
+          restore-keys: composer-${{ matrix.php }}-
+
+      - run: composer install --prefer-dist --no-interaction --no-progress
+
+      - name: Check formatting
+        run: vendor/bin/pint --test
+
+      - name: Run tests
+        run: php artisan test
+
+      # Advisories are a supply-chain problem whether or not our own code
+      # changed, so this runs on every build rather than on dependency updates.
+      - name: Security advisories
+        run: composer audit
+
+  web:
+    name: Web build and types
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - run: npm ci
+        working-directory: web
+
+      - run: npm run lint
+        working-directory: web
+
+      - run: npx tsc --noEmit
+        working-directory: web
+
+      # The build needs a reachable API, since pages are prerendered against
+      # it. Booting Laravel here is cheaper than mocking the whole contract.
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.4"
+          extensions: mbstring, pdo_sqlite, sqlite3, intl, bcmath
+          coverage: none
+
+      - run: composer install --prefer-dist --no-interaction --no-progress
+
+      - name: Boot the API
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+          touch database/ci.sqlite
+          php artisan migrate --seed --force
+          php artisan serve --host=127.0.0.1 --port=8899 &
+          npx --yes wait-on http://127.0.0.1:8899/up --timeout 60000
+        env:
+          DB_CONNECTION: sqlite
+          DB_DATABASE: ${{ github.workspace }}/database/ci.sqlite
+          CACHE_STORE: file
+          QUEUE_CONNECTION: sync
+          SESSION_DRIVER: file
+
+      - name: Build
+        run: npm run build
+        working-directory: web
+        env:
+          NEXT_PUBLIC_API_URL: http://127.0.0.1:8899
+          NEXT_PUBLIC_SITE_URL: http://127.0.0.1:3100
+
+      # The generated types must match the spec the API actually produces;
+      # a drift here means a client is compiling against a contract that no
+      # longer exists.
+      - name: Check the API contract is in sync
+        run: |
+          php artisan scramble:export
+          npm --prefix web run api:types
+          git diff --exit-code storage/api-docs/openapi.json web/src/types/api.d.ts \
+            || (echo "::error::OpenAPI spec or generated types are stale. Run 'npm run api:sync' and 'npm --prefix web run api:types'." && exit 1)
+
+  e2e:
+    name: End-to-end
+    runs-on: ubuntu-latest
+    needs: [api, web]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.4"
+          extensions: mbstring, pdo_sqlite, sqlite3, intl, bcmath
+          coverage: none
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - run: composer install --prefer-dist --no-interaction --no-progress
+
+      - name: Prepare the API environment
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+
+      - run: npm ci
+        working-directory: web
+
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium
+        working-directory: web
+
+      # playwright.config.ts starts both servers itself and seeds a throwaway
+      # sqlite database in globalSetup, so there is nothing to boot here.
+      - run: npm run e2e
+        working-directory: web
+
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: playwright-report
+          path: web/playwright-report/
+          retention-days: 7
