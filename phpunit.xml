@@ -29,6 +29,10 @@
         <env name="DB_DATABASE" value=":memory:"/>
         <env name="DB_READ_HOSTS" value=""/>
         <env name="MAIL_MAILER" value="array"/>
+        <!-- Pinned so the suite does not inherit a developer's .env: empty
+             means password-reset mail keeps pointing at the Blade routes.
+             Tests that cover the React flow set app.frontend_url themselves. -->
+        <env name="FRONTEND_URL" value=""/>
         <env name="PULSE_ENABLED" value="false"/>
         <env name="QUEUE_CONNECTION" value="sync"/>
         <env name="SESSION_DRIVER" value="array"/>

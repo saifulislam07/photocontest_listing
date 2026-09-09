@@ -6,13 +6,17 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\V1\ChangePasswordRequest;
 use App\Http\Requests\Api\V1\LoginRequest;
 use App\Http\Requests\Api\V1\RegisterRequest;
+use App\Http\Requests\Api\V1\ResetPasswordRequest;
 use App\Http\Requests\Api\V1\UpdateProfileRequest;
 use App\Http\Resources\UserResource;
 use App\Models\User;
 use App\Support\ApiResponse;
+use App\Support\ErrorCode;
+use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Spatie\Permission\Models\Role;
 
@@ -99,6 +103,38 @@ class AuthController extends Controller
         Password::sendResetLink($request->only('email'));
 
         return $this->success(null, 'Password reset link sent when the email exists.');
+    }
+
+    /**
+     * Complete a reset started by forgotPassword().
+     *
+     * Every existing token is revoked on success. Someone resetting their
+     * password is often doing it because the account is compromised, so
+     * leaving other sessions alive would defeat the point.
+     */
+    public function resetPassword(ResetPasswordRequest $request)
+    {
+        $status = Password::reset(
+            $request->only('email', 'password', 'password_confirmation', 'token'),
+            function (User $user, string $password) {
+                $user->forceFill([
+                    'password' => $password,
+                    'remember_token' => Str::random(60),
+                ])->save();
+
+                $user->tokens()->delete();
+
+                event(new PasswordReset($user));
+            },
+        );
+
+        if ($status !== Password::PasswordReset) {
+            // Expired or already-used tokens land here; the message comes from
+            // Laravel's own translations.
+            return $this->error(__($status), ErrorCode::ValidationError, ['email' => [__($status)]]);
+        }
+
+        return $this->success(null, 'Password has been reset. You can now log in.');
     }
 
     public function resendVerification(Request $request)

@@ -45,6 +45,7 @@ build` prints the actual status of every route; keep an eye on it, because one
 | `/submit-contest` | Static | 10 min |
 | `/contests`, `/contests/free|paid|deadline-soon` | Dynamic | — |
 | `/categories/[slug]`, `/countries/[slug]` | Dynamic | — |
+| `/u/*`, `/reset-password/[token]` | Dynamic | never cached |
 | Everything under `/api/` | Dynamic | never cached |
 
 The listing routes are dynamic because filter state lives in the URL and
@@ -78,9 +79,24 @@ The Sanctum token never reaches the browser as a readable value (plan §4.1):
    (`/api/contests/[slug]/unlock`, `/api/link-view-status`) which reads the
    cookie server-side.
 
-Nothing in `src/app/**/page.tsx` calls `cookies()` — the session is resolved
-client-side through `useSession()` so pages stay statically renderable. That
-constraint is the reason `UserMenu` and `UnlockLink` are client components.
+No **public** page calls `cookies()` — the session is resolved client-side
+through `useSession()` so those pages stay statically renderable. That
+constraint is why `UserMenu` and `UnlockLink` are client components.
+
+`/u/*` is the exception and reads the cookie directly in Server Components:
+those pages are per-user and therefore dynamic anyway, so there is nothing to
+protect. Its layout sets `dynamic = "force-dynamic"` to say so explicitly.
+Writes from those pages go through named relays (`/api/profile`,
+`/api/password`, `/api/account`, `/api/favorites/[slug]`) rather than a generic
+proxy: the httpOnly cookie exists so injected script cannot use the token, and
+an open pass-through would hand that capability straight back.
+
+### Password reset
+
+The reset mail points at whichever front end `FRONTEND_URL` names, falling back
+to the Blade routes when it is unset — both front ends are live during the
+migration. Completing a reset revokes every token the user holds, so they log
+in fresh afterwards.
 
 ## Layout
 
@@ -88,11 +104,12 @@ constraint is the reason `UserMenu` and `UnlockLink` are client components.
 src/
 ├─ app/
 │  ├─ api/            relay + revalidation route handlers (never cached)
-│  ├─ (auth)/         login, register, forgot-password
+│  ├─ (auth)/         login, register, forgot-password, reset-password/[token]
+│  ├─ u/              signed-in area: dashboard, favorites, subscriptions, profile
 │  ├─ contests/       listing, free/paid/deadline-soon, [slug] detail
 │  ├─ categories/  countries/  blog/  pages/  pricing/  submit-contest/
 │  └─ sitemap.ts  robots.ts
-├─ components/{layout,contest,forms}/
+├─ components/{layout,contest,forms,account}/
 ├─ hooks/useSession.ts
 ├─ lib/
 │  ├─ api-client.ts   the only place that talks to Laravel
@@ -104,6 +121,11 @@ src/
 
 ## Not built yet
 
-Phase 1 in `plan.md` also covers the signed-in area (`/u/dashboard`,
-favorites, subscriptions, profile), password reset by token, OG image
-generation, and the Playwright and Lighthouse CI suites.
+Phase 1 in `plan.md` also covers OG image generation, infinite scroll on the
+listing, and the Playwright and Lighthouse CI suites.
+
+Note on dependencies: plan §5.3 specifies TanStack Query, React Hook Form and
+Zod. None are installed, because the forms here post plain `FormData` and the
+lists are server-rendered with `router.refresh()` after a mutation — simpler,
+and it needs no client cache. Infinite scroll (`useInfiniteQuery` + cursor) is
+the point at which TanStack Query earns its place; add it then.

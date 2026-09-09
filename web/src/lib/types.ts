@@ -137,6 +137,14 @@ export type UnlockedLink = {
   access: LinkAccess;
 };
 
+export type UserSubscription = {
+  id: number;
+  status: "active" | "expired" | "cancelled" | "pending_payment";
+  starts_at: string | null;
+  ends_at: string | null;
+  package: SubscriptionPackage | null;
+};
+
 export type User = {
   id: number;
   name: string;

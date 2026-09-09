@@ -68,6 +68,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/auth/reset-password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Complete a reset started by forgotPassword()
+         * @description Every existing token is revoked on success. Someone resetting their
+         *     password is often doing it because the account is compromised, so
+         *     leaving other sessions alive would defeat the point.
+         */
+        post: operations["v1.auth.reset-password"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/auth/me": {
         parameters: {
             query?: never;
@@ -967,6 +989,14 @@ export interface components {
             device_name?: string | null;
             password_confirmation: string;
         };
+        /** ResetPasswordRequest */
+        ResetPasswordRequest: {
+            token: string;
+            /** Format: email */
+            email: string;
+            password: string;
+            password_confirmation: string;
+        };
         /** SubscriptionPackageResource */
         SubscriptionPackageResource: {
             id: number;
@@ -1235,6 +1265,36 @@ export interface operations {
                         data: null;
                         meta: string;
                     };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "v1.auth.reset-password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResetPasswordRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        status: boolean;
+                        /** @constant */
+                        message: "Password has been reset. You can now log in.";
+                        data: null;
+                        meta: string;
+                    } | string;
                 };
             };
             422: components["responses"]["ValidationException"];

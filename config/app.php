@@ -56,6 +56,20 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Front End URL
+    |--------------------------------------------------------------------------
+    |
+    | Origin of the React front end. Mail that has to link a person back into
+    | the app (password reset, email verification) points here when it is set.
+    | Leave it empty during the migration to keep those links on the Blade
+    | site instead (plan 14).
+    |
+    */
+
+    'frontend_url' => env('FRONTEND_URL', ''),
+
+    /*
+    |--------------------------------------------------------------------------
     | Application Timezone
     |--------------------------------------------------------------------------
     |

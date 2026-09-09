@@ -658,13 +658,27 @@ scheduled job (প্রতি ১ মিনিট) → LRANGE + LTRIM → এ�
 - [x] OpenAPI → `src/types/api.d.ts` codegen; `tsc`, eslint, `next build` — সব পরিষ্কার
 - [x] End-to-end যাচাই: detail পেজ cold 1.0s → cached 4ms
 
+**Part C — সাইন-ইন এরিয়া ও password reset ✅:**
+
+- [x] `/u/dashboard` — quota, saved count, plan, recently viewed
+- [x] `/u/favorites` — list + remove (named relay, generic proxy নয়)
+- [x] `/u/subscriptions` — active plan + history table
+- [x] `/u/profile` — নাম/ইমেইল, পাসওয়ার্ড বদল, অ্যাকাউন্ট ডিলিট (পাসওয়ার্ড কনফার্মেশন সহ)
+- [x] `POST /auth/reset-password` (নতুন endpoint) + `/reset-password/[token]` পেজ
+- [x] Reset ইমেইল config-driven (`FRONTEND_URL`) — Blade ফলব্যাক অক্ষত
+- [x] Reset করলে সব টোকেন revoke হয়
+
 **যা এখনো বাকি:**
 
-- [ ] User dashboard, favorites, subscriptions, profile (`/u/*`)
-- [ ] Password reset by token
 - [ ] OG image generation (`opengraph-image.tsx`)
+- [ ] Infinite scroll (`useInfiniteQuery` + cursor) — তখনই TanStack Query যোগ হবে
 - [ ] Playwright E2E + Lighthouse CI
 - [ ] Listing/landing রুটে PPR — এখন `searchParams` পড়ায় dynamic
+
+> **§5.3 থেকে সরে আসা:** TanStack Query / React Hook Form / Zod ইনস্টল করা হয়নি।
+> ফর্মগুলো plain `FormData` পোস্ট করে, লিস্ট server-rendered আর mutation-এর পর
+> `router.refresh()` — সহজ, ক্লায়েন্ট ক্যাশ লাগে না। Infinite scroll যোগ করার
+> সময় TanStack Query ফিরিয়ে আনতে হবে।
 
 **Deliverable:** পূর্ণ public সাইট React-এ, Blade এখনো ফলব্যাক
 

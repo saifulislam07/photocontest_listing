@@ -28,6 +28,7 @@ Route::prefix('v1')
             Route::post('auth/register', [AuthController::class, 'register'])->name('auth.register');
             Route::post('auth/login', [AuthController::class, 'login'])->name('auth.login');
             Route::post('auth/forgot-password', [AuthController::class, 'forgotPassword'])->name('auth.forgot-password');
+            Route::post('auth/reset-password', [AuthController::class, 'resetPassword'])->name('auth.reset-password');
         });
 
         Route::get('home', HomeController::class)->name('home');
