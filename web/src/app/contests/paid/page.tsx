@@ -2,18 +2,24 @@ import type { Metadata } from "next";
 
 import { ContestListing } from "@/components/contest/ContestListing";
 import { getContestFilters, getContests } from "@/lib/queries";
-import { assertPageInRange, toContestQuery } from "../page";
+import { assertPageInRange, listingMetadata, toContestQuery } from "../page";
 
 export const revalidate = 300;
 
-export const metadata: Metadata = {
-  title: "Paid photography contests",
-  description:
-    "Photography competitions with an entry fee — typically larger prize funds and juried selection.",
-  alternates: { canonical: "/contests/paid" },
-};
-
 type SearchParams = Record<string, string | string[] | undefined>;
+
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams: Promise<SearchParams>;
+}): Promise<Metadata> {
+  return listingMetadata(await searchParams, {
+    title: "Paid photography contests",
+    description:
+      "Photography competitions with an entry fee — typically larger prize funds and juried selection.",
+    canonical: "/contests/paid",
+  });
+}
 
 export default async function PaidContestsPage({
   searchParams,

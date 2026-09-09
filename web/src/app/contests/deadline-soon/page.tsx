@@ -2,18 +2,24 @@ import type { Metadata } from "next";
 
 import { ContestListing } from "@/components/contest/ContestListing";
 import { getContestFilters, getContests } from "@/lib/queries";
-import { assertPageInRange, toContestQuery } from "../page";
+import { assertPageInRange, listingMetadata, toContestQuery } from "../page";
 
 export const revalidate = 300;
 
-export const metadata: Metadata = {
-  title: "Photography contests closing soon",
-  description:
-    "Photography competitions with deadlines in the next two weeks — enter before they close.",
-  alternates: { canonical: "/contests/deadline-soon" },
-};
-
 type SearchParams = Record<string, string | string[] | undefined>;
+
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams: Promise<SearchParams>;
+}): Promise<Metadata> {
+  return listingMetadata(await searchParams, {
+    title: "Photography contests closing soon",
+    description:
+      "Photography competitions with deadlines in the next two weeks — enter before they close.",
+    canonical: "/contests/deadline-soon",
+  });
+}
 
 export default async function DeadlineSoonPage({
   searchParams,

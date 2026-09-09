@@ -11,14 +11,45 @@ import { getContestFilters, getContests, type ContestQuery } from "@/lib/queries
  */
 export const revalidate = 300;
 
-export const metadata: Metadata = {
-  title: "All photography contests",
-  description:
-    "Browse every open photography competition: filter by category, country and entry fee, sorted by newest first.",
-  alternates: { canonical: "/contests" },
-};
-
 type SearchParams = Record<string, string | string[] | undefined>;
+
+/**
+ * Metadata for any listing view.
+ *
+ * Two things matter for search here. Filtered and paginated views all declare
+ * the unfiltered listing as canonical, so the endless combinations of
+ * `?q=`/`?category_id=` cannot bloat the index. And an out-of-range page is
+ * marked noindex: `notFound()` currently renders with a 200 status (see
+ * README), so without this a crawler would treat the not-found page as real
+ * content worth indexing.
+ */
+export function listingMetadata(
+  params: SearchParams,
+  base: { title: string; description: string; canonical: string },
+): Metadata {
+  if (!isPageInRange(params)) {
+    return { title: "Page not found", robots: { index: false, follow: false } };
+  }
+
+  return {
+    title: base.title,
+    description: base.description,
+    alternates: { canonical: base.canonical },
+  };
+}
+
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams: Promise<SearchParams>;
+}): Promise<Metadata> {
+  return listingMetadata(await searchParams, {
+    title: "All photography contests",
+    description:
+      "Browse every open photography competition: filter by category, country and entry fee, sorted by newest first.",
+    canonical: "/contests",
+  });
+}
 
 /**
  * The API refuses offset pages past this point, because a deep page makes
@@ -28,10 +59,14 @@ type SearchParams = Record<string, string | string[] | undefined>;
  */
 export const MAX_PAGE = 1000;
 
-export function assertPageInRange(params: SearchParams): void {
+export function isPageInRange(params: SearchParams): boolean {
   const raw = typeof params.page === "string" ? Number(params.page) : 1;
 
-  if (!Number.isFinite(raw) || raw < 1 || raw > MAX_PAGE) {
+  return Number.isInteger(raw) && raw >= 1 && raw <= MAX_PAGE;
+}
+
+export function assertPageInRange(params: SearchParams): void {
+  if (!isPageInRange(params)) {
     notFound();
   }
 }

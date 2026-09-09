@@ -75,21 +75,28 @@ reason for using Next.js at all. Partial Prerendering would give both — a
 static shell with the filtered results streamed in — and is the natural next
 step for those routes.
 
-### Known issue: soft 404s
+### Known issue: `notFound()` responds 200
 
-`notFound()` on a statically generated route is cached by Next as a prerendered
-**200**, so `/contests/<bad-slug>` serves the not-found page with a success
-status and an hour of `s-maxage`. Users see the right thing; crawlers see a
-soft 404.
+In Next 16.3.4, `notFound()` renders the not-found UI but returns **200**. A
+route that does nothing but call `notFound()` behaves the same way, so this is
+Next's behaviour, not a consequence of anything here.
 
-Confirmed in a production build — the response carries `x-nextjs-cache: HIT`
-and `x-nextjs-prerender: 1`.
+Measured across every rendering mode in a production build:
 
-The obvious fix, dropping `generateStaticParams` from those routes, makes them
-render per request and gives up the full-page caching that keeps traffic off
-Laravel. The fetch-level cache in `queries.ts` would still protect the API, so
-it is a real option — but it trades against the core scaling design and is an
-open decision, not something to change silently.
+| Route setup | Bad slug | Valid page |
+|---|---|---|
+| ISR (`generateStaticParams` + `revalidate`) | 200 | cached, `x-nextjs-cache: HIT` |
+| No `generateStaticParams` (dynamic) | 200 | `no-store`, ~200 ms every request |
+| `force-dynamic`, clean `.next` cache | 200 | — |
+| Unknown route (Next's own 404) | 404 | — |
+
+So there is no trade to make: dropping ISR would cost all the caching and fix
+nothing. **The mitigation is the robots tag.** Every route that can 404 returns
+`robots: { index: false, follow: false }` from `generateMetadata`, which is what
+actually keeps junk URLs out of the index — a soft 404's real harm. E2E asserts
+it on bad slugs and on out-of-range pages, so it cannot regress silently.
+
+Revisit when Next fixes the status code.
 
 ### Cache invalidation
 
@@ -155,10 +162,24 @@ src/
 └─ types/api.d.ts     generated from the OpenAPI spec — do not edit
 ```
 
+## SEO
+
+- Per-page `generateMetadata`, with `Event` JSON-LD on contest detail.
+- Social cards are generated per contest by
+  `src/app/contests/[slug]/opengraph-image.tsx` — there are too many contests
+  to design cards by hand. Satori (the renderer) requires an explicit `display`
+  on any element with more than one child, and fails into an *empty 200* when
+  that rule is broken, so the E2E test asserts the byte size rather than just
+  the status.
+- Filtered and paginated listings all declare the unfiltered listing as
+  canonical, so combinations of `?q=` and `?category_id=` cannot bloat the
+  index.
+- Out-of-range pages (`?page=1001`) are `noindex` as well as 404-rendered.
+
 ## Not built yet
 
-Phase 1 in `plan.md` also covers OG image generation, infinite scroll on the
-listing, and the Playwright and Lighthouse CI suites.
+Phase 1 in `plan.md` also covers infinite scroll on the listing and Lighthouse
+CI.
 
 Note on dependencies: plan §5.3 specifies TanStack Query, React Hook Form and
 Zod. None are installed, because the forms here post plain `FormData` and the

@@ -2,6 +2,24 @@ import { expect, test } from "@playwright/test";
 
 import { form, goto } from "./helpers";
 
+async function robotsDirectives(page: import("@playwright/test").Page) {
+  return page.locator('meta[name="robots"]').evaluateAll((tags) =>
+    tags.map((tag) => tag.getAttribute("content") ?? ""),
+  );
+}
+
+/**
+ * Next emits its own robots tag alongside the one from generateMetadata, so
+ * there can be several. Asserting on all of them is both stricter than picking
+ * the first and immune to how many there happen to be.
+ */
+async function expectNoindex(page: import("@playwright/test").Page) {
+  const directives = await robotsDirectives(page);
+
+  expect(directives.length).toBeGreaterThan(0);
+  expect(directives.every((value) => value.includes("noindex"))).toBe(true);
+}
+
 /**
  * The pages Google sees. These carry the organic traffic the whole product
  * depends on, so the assertions are about markup and metadata, not just
@@ -83,16 +101,53 @@ test.describe("public site", () => {
     await expect(page.getByRole("button", { name: /show submission link/i })).toBeVisible();
   });
 
-  test("an unknown contest shows the not-found page", async ({ page }) => {
+  test("an unknown contest shows the not-found page and is not indexable", async ({ page }) => {
     await page.goto("/contests/no-such-contest-exists");
 
     await expect(page.getByRole("heading", { name: /couldn't find that page/i })).toBeVisible();
 
-    // Deliberately not asserting a 404 status. These routes are statically
-    // generated, and Next caches the notFound() result as a prerendered 200 —
-    // a soft 404. Fixing it means giving up full-page ISR on contest detail,
-    // which is the main lever keeping traffic off Laravel, so it is tracked as
-    // an open decision rather than quietly traded away. See README.
+    // notFound() responds 200 in Next 16 whatever the rendering mode (measured
+    // — see README), so the robots tag is what actually keeps junk URLs out of
+    // the index. If it ever regresses, every bad slug becomes indexable.
+    await expectNoindex(page);
+  });
+
+  test("an out-of-range listing page is not indexable either", async ({ page }) => {
+    await page.goto("/contests?page=1001");
+
+    await expectNoindex(page);
+  });
+
+  test("a real listing page stays indexable", async ({ page }) => {
+    await page.goto("/contests");
+
+    const directives = await robotsDirectives(page);
+    expect(directives.length).toBeGreaterThan(0);
+    expect(directives.every((value) => value.startsWith("index"))).toBe(true);
+  });
+
+  test("filtered listings point back at the canonical listing", async ({ page }) => {
+    // Otherwise every combination of ?q= and ?category_id= is its own indexable
+    // URL, and the index fills with near-duplicates.
+    await page.goto("/contests?q=documentary&category_id=1");
+
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+      "href",
+      /\/contests$/,
+    );
+  });
+
+  test("contest detail exposes a generated social card", async ({ page, request }) => {
+    await page.goto("/contests");
+    const href = await page.locator("article a").first().getAttribute("href");
+
+    const response = await request.get(`${href}/opengraph-image`);
+
+    expect(response.ok()).toBeTruthy();
+    expect(response.headers()["content-type"]).toContain("image/png");
+    // Satori fails silently into an empty body when a layout rule is broken,
+    // so size is the assertion that actually catches a broken card.
+    expect((await response.body()).byteLength).toBeGreaterThan(10_000);
   });
 
   test("free and paid listings split by entry fee", async ({ page }) => {

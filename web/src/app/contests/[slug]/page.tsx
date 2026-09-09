@@ -50,7 +50,9 @@ export async function generateMetadata({
       title: contest.title,
       description,
       url: `${env.siteUrl}/contests/${contest.slug}`,
-      images: contest.banner_url ? [{ url: contest.banner_url }] : undefined,
+      // `images` is deliberately omitted: opengraph-image.tsx in this folder
+      // generates the card, and setting images here would override it with a
+      // banner that most contests do not have.
     },
   };
 }

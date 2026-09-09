@@ -676,14 +676,21 @@ scheduled job (প্রতি ১ মিনিট) → LRANGE + LTRIM → এ�
       web lint/typecheck/build, OpenAPI contract drift চেক, E2E
 - [x] Rate limit config-driven (`config/rate_limits.php`)
 
+**Part E — SEO সম্পূর্ণ ✅:**
+
+- [x] OG image generation — প্রতি contest-এ জেনারেটেড সোশ্যাল কার্ড
+- [x] soft-404 তদন্ত ও প্রশমন — মেপে দেখা গেছে `notFound()` Next 16-এ সব
+      রেন্ডারিং মোডেই ২০০ দেয়, তাই ISR ছাড়ার কোনো লাভ নেই; আসল প্রতিকার
+      `robots: noindex`, যা আগে থেকেই ছিল আর এখন E2E-তে গার্ড করা
+- [x] out-of-range পেজ (`?page=1001`) noindex + ৪০৪
+- [x] filtered/paginated view গুলো canonical হিসেবে মূল listing দেখায়
+
 **যা এখনো বাকি:**
 
-- [ ] OG image generation (`opengraph-image.tsx`)
 - [ ] Infinite scroll (`useInfiniteQuery` + cursor) — তখনই TanStack Query যোগ হবে
 - [ ] Lighthouse CI
-- [ ] Listing/landing রুটে PPR — এখন `searchParams` পড়ায় dynamic
-- [ ] **Soft 404** — statically generated রুটে `notFound()` ২০০ হিসেবে ক্যাশ হয়;
-      ঠিক করতে contest detail-এর full-page ISR ছাড়তে হবে (খোলা সিদ্ধান্ত)
+- [ ] Listing/landing রুটে PPR — Next 16-এ `cacheComponents` দিয়ে সম্ভব, কিন্তু
+      experimental আর পুরো অ্যাপে `use cache` রিফ্যাক্টর লাগে
 
 > **§5.3 থেকে সরে আসা:** TanStack Query / React Hook Form / Zod ইনস্টল করা হয়নি।
 > ফর্মগুলো plain `FormData` পোস্ট করে, লিস্ট server-rendered আর mutation-এর পর
