@@ -60,6 +60,11 @@ class AppServiceProvider extends ServiceProvider
             ];
         });
 
+        // Anonymous writes (contest submission, newsletter signup) are the
+        // spam surface: cheap to send, expensive to moderate.
+        RateLimiter::for('submissions', fn (Request $request) => Limit::perHour(10)
+            ->by('submissions:'.($request->user()?->id ?? $request->ip())));
+
         // Unlocking a submission link costs the user quota; scraping it does
         // not, so cap it well below the general read limit.
         RateLimiter::for('unlock', fn (Request $request) => Limit::perMinute(20)

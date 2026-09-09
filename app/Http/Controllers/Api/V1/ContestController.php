@@ -3,10 +3,12 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\PublicContestSubmissionRequest;
 use App\Http\Resources\ContestResource;
 use App\Models\Category;
 use App\Models\Contest;
 use App\Models\Country;
+use App\Services\ContestSubmissionService;
 use App\Services\SubscriptionAccessService;
 use App\Support\ApiResponse;
 use App\Support\ContestSearch;
@@ -113,6 +115,44 @@ class ContestController extends Controller
     public function accessStatus(Request $request, SubscriptionAccessService $access)
     {
         return $this->success($access->linkViewStatus($request->user(), $request));
+    }
+
+    /**
+     * Dedicated search endpoint (plan 3.2).
+     *
+     * Same pipeline as index() with `q`, but it is its own route so the switch
+     * to Meilisearch in Phase 3 can change this one handler without touching
+     * the listing, and so search traffic can be rate limited separately.
+     */
+    public function search(Request $request)
+    {
+        $request->validate(['q' => ['required', 'string', 'min:2', 'max:120']]);
+
+        return $this->index($request);
+    }
+
+    /**
+     * Public contest submission (plan 3.2) — the API twin of the Blade form.
+     * Both go through ContestSubmissionService, so they cannot drift.
+     */
+    public function submit(PublicContestSubmissionRequest $request, ContestSubmissionService $submissions)
+    {
+        $data = $request->validated();
+
+        if ($submissions->isDuplicate($data['website'])) {
+            return $this->error(
+                'This contest has already been submitted.',
+                ErrorCode::DuplicateSubmission,
+            );
+        }
+
+        $contest = $submissions->submit($data, $request->file('logo'));
+
+        return $this->success(
+            ['id' => $contest->id, 'slug' => $contest->slug, 'status' => $contest->status],
+            'Thanks. Your contest has been submitted for editorial review.',
+            status: 201,
+        );
     }
 
     /**

@@ -1,0 +1,41 @@
+import type { Metadata } from "next";
+
+import { ContestListing } from "@/components/contest/ContestListing";
+import { getContestFilters, getContests } from "@/lib/queries";
+import { toContestQuery } from "../page";
+
+export const revalidate = 300;
+
+export const metadata: Metadata = {
+  title: "Free photography contests",
+  description:
+    "Photography competitions with no entry fee — open calls you can enter for free.",
+  alternates: { canonical: "/contests/free" },
+};
+
+type SearchParams = Record<string, string | string[] | undefined>;
+
+export default async function FreeContestsPage({
+  searchParams,
+}: {
+  searchParams: Promise<SearchParams>;
+}) {
+  const params = await searchParams;
+
+  const [listing, filters] = await Promise.all([
+    getContests({ ...toContestQuery(params), free: true, paid: undefined }),
+    getContestFilters(),
+  ]);
+
+  return (
+    <ContestListing
+      title="Free photography contests"
+      description="Every open competition you can enter without paying a fee."
+      contests={listing.data}
+      meta={listing.meta}
+      filters={filters}
+      basePath="/contests/free"
+      searchParams={params}
+    />
+  );
+}

@@ -212,6 +212,90 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/menus/{location}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Header and footer navigation. Cached — it is fetched on every page and
+         *     changes about once a month
+         */
+        get: operations["v1.menus.show"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/advertisements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Sponsor slots for one placement. Not cached at the response level: an ad
+         *     campaign starts and ends at a specific time, and a stale cache would show
+         *     an expired ad or hide a live one
+         */
+        get: operations["v1.advertisements.index"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/seo/{routeName}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Per-route SEO overrides, so Next.js generateMetadata() can read the same
+         *     values the Blade site uses instead of hard-coding them
+         */
+        get: operations["v1.seo.show"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/newsletter/subscribe": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Footer newsletter signup
+         * @description Re-subscribing an address that previously unsubscribed reactivates it
+         *     rather than failing on the unique index — and an already-active address
+         *     gets the same success response, so the form never reveals whether an
+         *     address is on the list.
+         */
+        post: operations["v1.newsletter.subscribe"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/contests": {
         parameters: {
             query?: never;
@@ -222,6 +306,48 @@ export interface paths {
         get: operations["v1.contests.index"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/contests/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Dedicated search endpoint (plan 3.2)
+         * @description Same pipeline as index() with `q`, but it is its own route so the switch
+         *     to Meilisearch in Phase 3 can change this one handler without touching
+         *     the listing, and so search traffic can be rate limited separately.
+         */
+        get: operations["v1.contests.search"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/contests/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Public contest submission (plan 3.2) — the API twin of the Blade form.
+         *     Both go through ContestSubmissionService, so they cannot drift
+         */
+        post: operations["v1.contests.submit"];
         delete?: never;
         options?: never;
         head?: never;
@@ -554,6 +680,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/sitemap-feed": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description ⚠️ Cannot generate request documentation: Cannot evaluate validation rules (1 evaluators failed):
+         *       [NodeRulesEvaluator] Cannot access private constant App\Http\Controllers\Api\V1\SitemapController::MAX_PER_PAGE (at C:\laragon\www\learning\photocontest_listing\vendor\dedoc\scramble\src\Support\OperationExtensions\RulesEvaluator\ConstFetchEvaluator.php:42)
+         */
+        get: operations["v1.sitemap-feed"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/sitemap-counts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Total URL counts, so the generator knows how many sitemap index files to
+         *     emit without walking every page first. Cached: it only informs chunking
+         */
+        get: operations["v1.sitemap-counts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/contact-support": {
         parameters: {
             query?: never;
@@ -564,6 +730,75 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["v1.support.contact"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/contests/filters": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Facet counts for the listing sidebar (plan 3.2)
+         * @description One grouped query per facet rather than one COUNT per option: with a few
+         *     hundred categories the naive version is a few hundred queries.
+         */
+        get: operations["v1.contests.filters"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/categories": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["v1.categories.index"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/countries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["v1.countries.index"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/tags": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["v1.tags.index"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -692,6 +927,36 @@ export interface components {
             content: string | null;
             seo_title: string | null;
             seo_description: string | null;
+        };
+        /** PublicContestSubmissionRequest */
+        PublicContestSubmissionRequest: {
+            title: string;
+            organizer: string;
+            /** Format: email */
+            email: string;
+            category_id?: number | null;
+            country_id?: number | null;
+            /**
+             * Format: binary
+             * @description Maximum file size: 4096 kilobytes.
+             */
+            logo?: string | null;
+            /** Format: uri */
+            website: string;
+            /** Format: date-time */
+            deadline: string;
+            teaser?: string | null;
+            short_description: string;
+            description: string;
+            /** @enum {string} */
+            fee_type: "free" | "paid";
+            entry_fee?: number | null;
+            currency?: string | null;
+            prize: string;
+            eligibility: string;
+            copyrights: string;
+            /** Format: uri */
+            backlink_url?: string | null;
         };
         /** RegisterRequest */
         RegisterRequest: {
@@ -1224,6 +1489,133 @@ export interface operations {
             404: components["responses"]["ModelNotFoundException"];
         };
     };
+    "v1.menus.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        status: boolean;
+                        /** @constant */
+                        message: "Success";
+                        data: unknown[] | null;
+                        meta: string;
+                    } | string;
+                };
+            };
+        };
+    };
+    "v1.advertisements.index": {
+        parameters: {
+            query?: {
+                placement?: string | null;
+                limit?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        status: boolean;
+                        /** @constant */
+                        message: "Success";
+                        data: unknown[];
+                        meta: string;
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "v1.seo.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                routeName: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        status: boolean;
+                        /** @constant */
+                        message: "Success";
+                        data: {
+                            route_name: string;
+                            meta_title: string | null;
+                            meta_description: string | null;
+                            meta_keywords: string | null;
+                            canonical_url: string | null;
+                        } | null;
+                        meta: string;
+                    } | string;
+                };
+            };
+        };
+    };
+    "v1.newsletter.subscribe": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: email */
+                    email: string;
+                    name?: string | null;
+                    /** @enum {string|null} */
+                    source?: "web" | "footer" | "popup" | "api" | null;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        status: boolean;
+                        /** @constant */
+                        message: "Subscribed to the newsletter.";
+                        data: {
+                            email: string;
+                        };
+                        meta: string;
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
     "v1.contests.index": {
         parameters: {
             query?: {
@@ -1264,6 +1656,76 @@ export interface operations {
                     };
                 };
             };
+        };
+    };
+    "v1.contests.search": {
+        parameters: {
+            query: {
+                q: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        status: boolean;
+                        /** @constant */
+                        message: "Success";
+                        data: string;
+                        meta: string;
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "v1.contests.submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["PublicContestSubmissionRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        status: boolean;
+                        /** @constant */
+                        message: "Thanks. Your contest has been submitted for editorial review.";
+                        data: {
+                            id: number;
+                            slug: string;
+                            status: string;
+                        };
+                        meta: string;
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
         };
     };
     "v1.contests.free": {
@@ -1904,6 +2366,62 @@ export interface operations {
             422: components["responses"]["ValidationException"];
         };
     };
+    "v1.sitemap-feed": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        status: boolean;
+                        message: string;
+                        data: string;
+                        meta: string;
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "v1.sitemap-counts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        status: boolean;
+                        /** @constant */
+                        message: "Success";
+                        data: {
+                            contests: number;
+                            categories: number;
+                            countries: number;
+                            blog: number;
+                            pages: number;
+                        };
+                        meta: string;
+                    };
+                };
+            };
+        };
+    };
     "v1.support.contact": {
         parameters: {
             query?: never;
@@ -1932,6 +2450,134 @@ export interface operations {
                 };
             };
             422: components["responses"]["ValidationException"];
+        };
+    };
+    "v1.contests.filters": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        status: boolean;
+                        /** @constant */
+                        message: "Success";
+                        data: {
+                            categories: {
+                                id: number;
+                                name: string;
+                                slug: string;
+                                count: number;
+                            }[];
+                            countries: {
+                                id: number;
+                                name: string;
+                                slug: string;
+                                count: number;
+                            }[];
+                            fee: {
+                                free: number;
+                                paid: number;
+                                max: number;
+                            };
+                            deadline: {
+                                within_7_days: number;
+                                within_30_days: number;
+                            };
+                        };
+                        meta: string;
+                    };
+                };
+            };
+        };
+    };
+    "v1.categories.index": {
+        parameters: {
+            query?: {
+                with_counts?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        status: boolean;
+                        /** @constant */
+                        message: "Success";
+                        data: unknown[];
+                        meta: string;
+                    };
+                };
+            };
+        };
+    };
+    "v1.countries.index": {
+        parameters: {
+            query?: {
+                with_counts?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        status: boolean;
+                        /** @constant */
+                        message: "Success";
+                        data: unknown[];
+                        meta: string;
+                    };
+                };
+            };
+        };
+    };
+    "v1.tags.index": {
+        parameters: {
+            query?: {
+                with_counts?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        status: boolean;
+                        /** @constant */
+                        message: "Success";
+                        data: unknown[];
+                        meta: string;
+                    };
+                };
+            };
         };
     };
     "v1.user.profile": {

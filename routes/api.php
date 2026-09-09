@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\V1\AppConfigController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\BlogController;
+use App\Http\Controllers\Api\V1\CmsController;
 use App\Http\Controllers\Api\V1\ContestController;
 use App\Http\Controllers\Api\V1\DeviceController;
 use App\Http\Controllers\Api\V1\FavoriteController;
@@ -10,7 +11,9 @@ use App\Http\Controllers\Api\V1\HomeController;
 use App\Http\Controllers\Api\V1\PackageController;
 use App\Http\Controllers\Api\V1\PageController;
 use App\Http\Controllers\Api\V1\ReportController;
+use App\Http\Controllers\Api\V1\SitemapController;
 use App\Http\Controllers\Api\V1\SupportController;
+use App\Http\Controllers\Api\V1\TaxonomyController;
 use App\Http\Controllers\Api\V1\UserController;
 use Illuminate\Support\Facades\Route;
 
@@ -31,6 +34,13 @@ Route::prefix('v1')
         Route::get('app-config', AppConfigController::class)->name('app-config');
 
         Route::get('contests', [ContestController::class, 'index'])->name('contests.index');
+        // Fixed segments must be declared before {contest:slug}, or "search"
+        // would be matched as a contest slug.
+        Route::get('contests/search', [ContestController::class, 'search'])->name('contests.search');
+        Route::get('contests/filters', [TaxonomyController::class, 'filters'])->name('contests.filters');
+        Route::post('contests/submit', [ContestController::class, 'submit'])
+            ->middleware('throttle:submissions')
+            ->name('contests.submit');
         Route::get('contests/free', [ContestController::class, 'free'])->name('contests.free');
         Route::get('contests/paid', [ContestController::class, 'paid'])->name('contests.paid');
         Route::get('contests/deadline-soon', [ContestController::class, 'deadlineSoon'])->name('contests.deadline-soon');
@@ -46,6 +56,23 @@ Route::prefix('v1')
         Route::get('packages/{package:slug}', [PackageController::class, 'show'])->name('packages.show');
         Route::post('contact-support', [SupportController::class, 'contact'])->name('support.contact');
         Route::post('reports', [ReportController::class, 'store'])->name('reports.store');
+
+        // Filter dropdowns for the React UI (plan 3.2).
+        Route::get('categories', [TaxonomyController::class, 'categories'])->name('categories.index');
+        Route::get('countries', [TaxonomyController::class, 'countries'])->name('countries.index');
+        Route::get('tags', [TaxonomyController::class, 'tags'])->name('tags.index');
+
+        // Shell content: navigation, sponsor slots, per-route SEO, signup.
+        Route::get('menus/{location}', [CmsController::class, 'menu'])->name('menus.show');
+        Route::get('advertisements', [CmsController::class, 'advertisements'])->name('advertisements.index');
+        Route::get('seo/{routeName}', [CmsController::class, 'seo'])->name('seo.show');
+        Route::post('newsletter/subscribe', [CmsController::class, 'subscribe'])
+            ->middleware('throttle:submissions')
+            ->name('newsletter.subscribe');
+
+        // Paged feed for Next.js sitemap generation.
+        Route::get('sitemap-feed', SitemapController::class)->name('sitemap-feed');
+        Route::get('sitemap-counts', [SitemapController::class, 'counts'])->name('sitemap-counts');
 
         Route::middleware('auth:sanctum')->group(function () {
             Route::get('auth/me', [AuthController::class, 'me'])->name('auth.me');

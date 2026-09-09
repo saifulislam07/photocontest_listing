@@ -1,0 +1,41 @@
+import type { Metadata } from "next";
+
+import { ContestListing } from "@/components/contest/ContestListing";
+import { getContestFilters, getContests } from "@/lib/queries";
+import { toContestQuery } from "../page";
+
+export const revalidate = 300;
+
+export const metadata: Metadata = {
+  title: "Photography contests closing soon",
+  description:
+    "Photography competitions with deadlines in the next two weeks — enter before they close.",
+  alternates: { canonical: "/contests/deadline-soon" },
+};
+
+type SearchParams = Record<string, string | string[] | undefined>;
+
+export default async function DeadlineSoonPage({
+  searchParams,
+}: {
+  searchParams: Promise<SearchParams>;
+}) {
+  const params = await searchParams;
+
+  const [listing, filters] = await Promise.all([
+    getContests({ ...toContestQuery(params), deadline_soon: true }),
+    getContestFilters(),
+  ]);
+
+  return (
+    <ContestListing
+      title="Closing soon"
+      description="Deadlines in the next two weeks, soonest first."
+      contests={listing.data}
+      meta={listing.meta}
+      filters={filters}
+      basePath="/contests/deadline-soon"
+      searchParams={params}
+    />
+  );
+}

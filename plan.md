@@ -636,14 +636,35 @@ scheduled job (প্রতি ১ মিনিট) → LRANGE + LTRIM → এ�
 
 **Deliverable:** স্থিতিশীল, ডকুমেন্টেড, টেস্ট করা API + generated TS types ✅
 
-### Phase 1 — Public React সাইট *(৪–৬ সপ্তাহ)*
-- [ ] Next.js scaffold, design system (Tailwind + shadcn/ui), layout, header/footer
-- [ ] auth cookie relay + login/register/forgot/reset
-- [ ] Home, contest listing (filter/sort/infinite scroll), contest detail + unlock/paywall
-- [ ] Category/Country/Free/Paid/Deadline-soon, Blog, Pages, Pricing, Submit contest
-- [ ] User dashboard, favorites, subscriptions, profile
-- [ ] SEO: metadata, JSON-LD `Event`, sitemap, robots, OG image
+### Phase 1 — Public React সাইট *(চলমান — শুরু 2026-09-09)*
+
+**Part A — API prerequisites ✅ (§3.2-এর নতুন endpoint, ৩৯ → ৫১):**
+
+- [x] `GET /categories`, `/countries`, `/tags` — filter dropdown
+- [x] `GET /contests/search`, `GET /contests/filters` (facet count)
+- [x] `POST /contests/submit` — Blade ফর্মের সাথে শেয়ার্ড `ContestSubmissionService`
+- [x] `GET /menus/{location}`, `GET /advertisements`, `GET /seo/{routeName}`
+- [x] `POST /newsletter/subscribe` (resubscribe-safe)
+- [x] `GET /sitemap-feed` (cursor-paged), `GET /sitemap-counts`
+
+**Part B — Next.js অ্যাপ (`web/`) ✅ মূল কাঠামো:**
+
+- [x] Next 16 + React 19 + Tailwind 4 scaffold, layout, header/footer, ফুটার newsletter
+- [x] auth cookie relay (login/register/logout/forgot) — টোকেন httpOnly কুকিতে, JS-এ কখনো নয়
+- [x] Home (static, 5m), contest listing + URL-driven filter, contest detail (SSG + on-demand purge)
+- [x] Free/Paid/Deadline-soon, Category, Country, Blog, Pages, Pricing, Submit contest
+- [x] Unlock/paywall ফ্লো — ৪০২ → pricing, ৪০১ → login
+- [x] SEO: `generateMetadata`, JSON-LD `Event`, sitemap (cursor feed থেকে), robots
+- [x] OpenAPI → `src/types/api.d.ts` codegen; `tsc`, eslint, `next build` — সব পরিষ্কার
+- [x] End-to-end যাচাই: detail পেজ cold 1.0s → cached 4ms
+
+**যা এখনো বাকি:**
+
+- [ ] User dashboard, favorites, subscriptions, profile (`/u/*`)
+- [ ] Password reset by token
+- [ ] OG image generation (`opengraph-image.tsx`)
 - [ ] Playwright E2E + Lighthouse CI
+- [ ] Listing/landing রুটে PPR — এখন `searchParams` পড়ায় dynamic
 
 **Deliverable:** পূর্ণ public সাইট React-এ, Blade এখনো ফলব্যাক
 
