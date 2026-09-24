@@ -56,23 +56,36 @@ Route::prefix('admin')
     ->as('admin.')
     ->middleware(['auth', 'role:Super Admin|Admin|Editor|Moderator'])
     ->group(function () {
+        // Every staff role reaches the dashboard; each section below is gated
+        // by its own permission, reads and deletes included — not only the
+        // form saves.
         Route::get('/', AdminDashboardController::class)->name('dashboard');
-        Route::delete('contests/bulk-delete', [AdminContestController::class, 'bulkDestroy'])->name('contests.bulk-destroy');
-        Route::resource('contests', AdminContestController::class);
-        Route::delete('contest-sites/bulk-delete', [ContestSiteController::class, 'bulkDestroy'])->name('contest-sites.bulk-destroy');
-        Route::resource('contest-sites', ContestSiteController::class)->except('show')->parameters([
-            'contest-sites' => 'contest_site',
-        ]);
-        Route::get('members', [MemberController::class, 'index'])->name('members.index');
-        Route::get('email-marketing', [EmailMarketingController::class, 'index'])->name('email-marketing.index');
-        Route::post('email-marketing/subscribers', [EmailMarketingController::class, 'storeSubscriber'])->name('email-marketing.subscribers.store');
-        Route::post('email-marketing/import-members', [EmailMarketingController::class, 'importMembers'])->name('email-marketing.import-members');
-        Route::post('email-marketing/campaigns', [EmailMarketingController::class, 'storeCampaign'])->name('email-marketing.campaigns.store');
-        Route::delete('email-marketing/subscribers/{subscriber}', [EmailMarketingController::class, 'destroySubscriber'])->name('email-marketing.subscribers.destroy');
-        Route::delete('advertisements/bulk-delete', [AdminAdvertisementController::class, 'bulkDestroy'])->name('advertisements.bulk-destroy');
-        Route::resource('advertisements', AdminAdvertisementController::class)->except('show');
-        Route::delete('subscription-packages/bulk-delete', [AdminSubscriptionPackageController::class, 'bulkDestroy'])->name('subscription-packages.bulk-destroy');
-        Route::resource('subscription-packages', AdminSubscriptionPackageController::class);
+        Route::middleware('can:Manage contests')->group(function () {
+            Route::delete('contests/bulk-delete', [AdminContestController::class, 'bulkDestroy'])->name('contests.bulk-destroy');
+            Route::resource('contests', AdminContestController::class);
+        });
+        Route::middleware('can:Manage contest sites')->group(function () {
+            Route::delete('contest-sites/bulk-delete', [ContestSiteController::class, 'bulkDestroy'])->name('contest-sites.bulk-destroy');
+            Route::resource('contest-sites', ContestSiteController::class)->except('show')->parameters([
+                'contest-sites' => 'contest_site',
+            ]);
+        });
+        Route::get('members', [MemberController::class, 'index'])->middleware('can:Manage users')->name('members.index');
+        Route::middleware('can:Manage email marketing')->group(function () {
+            Route::get('email-marketing', [EmailMarketingController::class, 'index'])->name('email-marketing.index');
+            Route::post('email-marketing/subscribers', [EmailMarketingController::class, 'storeSubscriber'])->name('email-marketing.subscribers.store');
+            Route::post('email-marketing/import-members', [EmailMarketingController::class, 'importMembers'])->name('email-marketing.import-members');
+            Route::post('email-marketing/campaigns', [EmailMarketingController::class, 'storeCampaign'])->name('email-marketing.campaigns.store');
+            Route::delete('email-marketing/subscribers/{subscriber}', [EmailMarketingController::class, 'destroySubscriber'])->name('email-marketing.subscribers.destroy');
+        });
+        Route::middleware('can:Manage advertisements')->group(function () {
+            Route::delete('advertisements/bulk-delete', [AdminAdvertisementController::class, 'bulkDestroy'])->name('advertisements.bulk-destroy');
+            Route::resource('advertisements', AdminAdvertisementController::class)->except('show');
+        });
+        Route::middleware('can:Manage subscriptions')->group(function () {
+            Route::delete('subscription-packages/bulk-delete', [AdminSubscriptionPackageController::class, 'bulkDestroy'])->name('subscription-packages.bulk-destroy');
+            Route::resource('subscription-packages', AdminSubscriptionPackageController::class);
+        });
         Route::middleware('can:Manage content')->group(function () {
             Route::resource('categories', AdminCategoryController::class)->except('show');
             Route::resource('countries', AdminCountryController::class)->except('show');
@@ -87,8 +100,10 @@ Route::prefix('admin')
             ]);
             Route::resource('pages', AdminPageController::class)->except('show');
         });
-        Route::get('settings', [SettingController::class, 'edit'])->name('settings.edit');
-        Route::put('settings', [SettingController::class, 'update'])->name('settings.update');
+        Route::middleware('can:Manage settings')->group(function () {
+            Route::get('settings', [SettingController::class, 'edit'])->name('settings.edit');
+            Route::put('settings', [SettingController::class, 'update'])->name('settings.update');
+        });
     });
 
 require __DIR__.'/auth.php';

@@ -321,31 +321,37 @@ return [
             'text' => 'Contests',
             'route' => 'admin.contests.index',
             'icon' => 'fas fa-fw fa-camera',
+            'can' => 'Manage contests',
         ],
         [
             'text' => 'Contest Sites',
             'route' => 'admin.contest-sites.index',
             'icon' => 'fas fa-fw fa-link',
+            'can' => 'Manage contest sites',
         ],
         [
             'text' => 'Members',
             'route' => 'admin.members.index',
             'icon' => 'fas fa-fw fa-users',
+            'can' => 'Manage users',
         ],
         [
             'text' => 'Email Marketing',
             'route' => 'admin.email-marketing.index',
             'icon' => 'fas fa-fw fa-envelope',
+            'can' => 'Manage email marketing',
         ],
         [
             'text' => 'Sponsors',
             'route' => 'admin.advertisements.index',
             'icon' => 'fas fa-fw fa-ad',
+            'can' => 'Manage advertisements',
         ],
         [
             'text' => 'Subscription Packages',
             'route' => 'admin.subscription-packages.index',
             'icon' => 'fas fa-fw fa-credit-card',
+            'can' => 'Manage subscriptions',
         ],
         ['header' => 'CONTENT & SETTINGS'],
         [
@@ -382,6 +388,7 @@ return [
             'text' => 'Settings',
             'route' => 'admin.settings.edit',
             'icon' => 'fas fa-fw fa-cogs',
+            'can' => 'Manage settings',
         ],
         [
             'text' => 'View Website',

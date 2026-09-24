@@ -65,6 +65,17 @@ class ContestRequest extends FormRequest
     {
         return [
             function (Validator $validator) {
+                // Moderators may draft and edit, but going live is an editor's
+                // call. Keeping an already-published contest published is fine.
+                if ($this->input('status') === 'published' && ! $this->user()?->can('Publish contests')) {
+                    $current = $this->route('contest') ? Contest::find($this->route('contest'))?->status : null;
+
+                    if ($current !== 'published') {
+                        $validator->errors()->add('status', 'You do not have permission to publish contests. Save it as pending for an editor to publish.');
+                    }
+                }
+            },
+            function (Validator $validator) {
                 $contestId = $this->route('contest');
                 $links = collect($this->only(['submission_url', 'official_url', 'source_url']))
                     ->filter()
