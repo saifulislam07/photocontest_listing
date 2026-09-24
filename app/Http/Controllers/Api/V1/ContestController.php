@@ -52,7 +52,7 @@ class ContestController extends Controller
 
         ContestViews::record($contest, $request);
 
-        return $this->success(new ContestResource($contest->load(['category', 'country'])));
+        return $this->success(new ContestResource($contest->load(['category', 'country', 'tags'])));
     }
 
     public function unlockLink(Contest $contest, Request $request, SubscriptionAccessService $access)

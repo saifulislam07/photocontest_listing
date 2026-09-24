@@ -29,6 +29,7 @@ class ContestResource extends JsonResource
             'description' => $this->description,
             'rules' => $this->when($request->routeIs('*.show'), $this->rules),
             'eligibility' => $this->when($request->routeIs('*.show'), $this->eligibility),
+            'tags' => TagResource::collection($this->whenLoaded('tags')),
             'banner_url' => $this->banner_path ? asset('storage/'.$this->banner_path) : null,
             'official_url_visible' => false,
             'submission_url_visible' => false,

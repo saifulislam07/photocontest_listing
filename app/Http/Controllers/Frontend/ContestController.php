@@ -36,6 +36,7 @@ class ContestController extends Controller
         abort_unless($contest->status === 'published', 404);
 
         ContestViews::record($contest, $request);
+        $contest->load(['category', 'country', 'tags']);
 
         return view('frontend.contests.show', compact('contest'));
     }

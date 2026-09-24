@@ -23,6 +23,12 @@ export type Country = {
   contests_count?: number;
 };
 
+export type Tag = {
+  id: number;
+  name: string;
+  slug: string;
+};
+
 export type Contest = {
   id: number;
   title: string;
@@ -38,6 +44,8 @@ export type Contest = {
   description: string | null;
   rules?: string | null;
   eligibility?: string | null;
+  /** Themes; sent on the detail endpoint only. */
+  tags?: Tag[];
   banner_url: string | null;
   official_url_visible: boolean;
   submission_url_visible: boolean;

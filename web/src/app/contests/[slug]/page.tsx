@@ -127,6 +127,22 @@ export default async function ContestDetailPage({
             <Prose title="Eligibility" body={contest.eligibility} />
           ) : null}
           {contest.rules ? <Prose title="Rules and rights" body={contest.rules} /> : null}
+
+          {contest.tags?.length ? (
+            <section className="mt-8">
+              <h2 className="text-xl font-semibold text-slate-900 dark:text-slate-50">Themes</h2>
+              <ul className="mt-3 flex flex-wrap gap-2">
+                {contest.tags.map((tag) => (
+                  <li
+                    key={tag.id}
+                    className="rounded-full border border-slate-200 px-3 py-1 text-sm text-slate-700 dark:border-slate-700 dark:text-slate-300"
+                  >
+                    {tag.name}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
         </article>
 
         <aside className="space-y-5 lg:sticky lg:top-24 lg:self-start">
