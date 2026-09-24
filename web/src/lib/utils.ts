@@ -67,3 +67,34 @@ export function excerpt(html: string | null | undefined, length = 160): string {
 
   return text.length <= length ? text : `${text.slice(0, length - 1).trimEnd()}…`;
 }
+
+/** "$25" rather than "US$25.00" — for tight table cells. */
+export function formatMoneyShort(amount: number, currency = "USD"): string {
+  if (amount <= 0) return "Free";
+
+  try {
+    return new Intl.NumberFormat("en-US", {
+      style: "currency",
+      currency,
+      currencyDisplay: "narrowSymbol",
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 2,
+    }).format(amount);
+  } catch {
+    return `${currency} ${amount}`;
+  }
+}
+
+/** "Nov 24 · 6 days" — the date and the countdown in one cell. */
+export function deadlineShort(date: string | null | undefined): string {
+  const days = daysUntil(date);
+
+  if (days === null) return "Rolling";
+  if (days < 0) return "Closed";
+
+  const day = new Date(date!).toLocaleDateString("en-US", { month: "short", day: "2-digit" });
+
+  if (days === 0) return `${day} · today`;
+
+  return `${day} · ${days} day${days === 1 ? "" : "s"}`;
+}

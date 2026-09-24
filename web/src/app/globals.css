@@ -1,26 +1,73 @@
 @import "tailwindcss";
 
+/*
+ * Editorial palette: warm paper, ink and a terracotta accent. Every colour is a
+ * token so the dark scheme is one block below rather than a dark: variant on
+ * each class.
+ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #faf7f1;
+  --foreground: #191510;
+  --border: #e6ddc9;
+  --input: #ffffff;
+  --secondary: #efe7d3;
+  --muted-foreground: #7a6f5f;
+  --accent: #c24a2b;
+  --accent-foreground: #fff9f0;
+  --gold: #8a6d24;
+  --ink: #221d14;
+  --ink-foreground: #faf7f1;
+  --paper: #f3eddd;
+  --moss: #4a5240;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #15120e;
+    --foreground: #f3ede1;
+    --border: #3a3328;
+    --input: #1f1b15;
+    --secondary: #2a251d;
+    --muted-foreground: #a89d8a;
+    --accent: #d9603f;
+    --accent-foreground: #fff9f0;
+    --gold: #b8923a;
+    --ink: #0d0b08;
+    --ink-foreground: #f3ede1;
+    --paper: #1d1914;
+    --moss: #5f6a52;
+  }
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-secondary: var(--secondary);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-gold: var(--gold);
+  --color-ink: var(--ink);
+  --color-ink-foreground: var(--ink-foreground);
+  --color-paper: var(--paper);
+  --color-moss: var(--moss);
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --font-sans: var(--font-dm-sans);
+  --font-body: var(--font-dm-sans);
+  --font-headings: var(--font-pt-serif);
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+}
+
+/*
+ * A page that brings its own masthead and footer (the /contests/preview design
+ * reference) hides the site chrome rather than stacking two of each.
+ */
+body:has([data-standalone-page]) > :is(header, footer) {
+  display: none;
 }

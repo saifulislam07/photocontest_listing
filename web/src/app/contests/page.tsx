@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { ContestListing } from "@/components/contest/ContestListing";
+import { FreeContestsPanel, JournalStrip, TrustBanner } from "@/components/contest/ListingExtras";
+import { getEditorial, pickHero } from "@/lib/editorial";
 import { getContestFilters, getContests, type ContestQuery } from "@/lib/queries";
 
 /**
@@ -87,6 +89,7 @@ export function toContestQuery(params: SearchParams): ContestQuery {
     country_id: single("country_id"),
     free: fee === "free" ? true : undefined,
     paid: fee === "paid" ? true : undefined,
+    deadline_soon: single("deadline") === "soon" ? true : undefined,
     page: single("page") ? Number(single("page")) : undefined,
     cursor: single("cursor"),
   };
@@ -100,13 +103,20 @@ export default async function ContestsPage({
   const params = await searchParams;
   assertPageInRange(params);
 
-  const [listing, filters] = await Promise.all([
-    getContests(toContestQuery(params)),
+  const query = toContestQuery(params);
+  // Hero and editorial sections belong to the front page of the board only; on
+  // a search or page 4 they would push the results the visitor asked for down.
+  const isFrontPage = Object.entries(params).every(([, value]) => !value);
+
+  const [listing, filters, editorial] = await Promise.all([
+    getContests(query),
     getContestFilters(),
+    isFrontPage ? getEditorial() : null,
   ]);
 
   return (
     <ContestListing
+      hero={editorial ? pickHero(editorial.featured, listing.data) : null}
       title={params.q ? `Search: ${params.q}` : "All photography contests"}
       description="Open competitions from around the world, newest first."
       contests={listing.data}
@@ -114,6 +124,14 @@ export default async function ContestsPage({
       filters={filters}
       basePath="/contests"
       searchParams={params}
-    />
+    >
+      {editorial ? (
+        <>
+          <TrustBanner filters={filters} />
+          <FreeContestsPanel contests={editorial.free} total={filters?.fee.free ?? null} />
+          <JournalStrip posts={editorial.posts} />
+        </>
+      ) : null}
+    </ContestListing>
   );
 }

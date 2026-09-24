@@ -22,7 +22,7 @@ export const env = {
   /** This app's own public origin, used for canonical URLs and sitemaps. */
   siteUrl: required("NEXT_PUBLIC_SITE_URL", process.env.NEXT_PUBLIC_SITE_URL),
 
-  siteName: process.env.NEXT_PUBLIC_SITE_NAME ?? "Photo Contests",
+  siteName: process.env.NEXT_PUBLIC_SITE_NAME ?? "Lumen",
 
   /**
    * Shared secret for on-demand revalidation (plan 5.1): Laravel calls

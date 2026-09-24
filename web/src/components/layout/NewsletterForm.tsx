@@ -46,15 +46,15 @@ export function NewsletterForm() {
 
   if (state.kind === "done") {
     return (
-      <p className="mt-4 rounded-md bg-emerald-50 px-3 py-2 text-sm text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200">
+      <p className="mt-5 max-w-90 rounded-sm bg-ink-foreground/10 px-4 py-3 text-sm text-ink-foreground">
         You&apos;re on the list. Check your inbox to confirm.
       </p>
     );
   }
 
   return (
-    <form method="post" onSubmit={submit} className="mt-4 space-y-2">
-      <div className="flex gap-2">
+    <form method="post" onSubmit={submit} className="mt-5 max-w-90 space-y-2">
+      <div className="flex">
         <label htmlFor="newsletter-email" className="sr-only">
           Email address
         </label>
@@ -64,20 +64,20 @@ export function NewsletterForm() {
           required
           value={email}
           onChange={(event) => setEmail(event.target.value)}
-          placeholder="you@example.com"
-          className="min-w-0 flex-1 rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-200 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:focus:ring-sky-900"
+          placeholder="you@studio.com"
+          className="min-w-0 flex-1 rounded-l-sm bg-ink-foreground/10 px-4 py-3 text-sm text-ink-foreground outline-none placeholder:text-ink-foreground/60 focus:ring-2 focus:ring-accent focus:ring-inset"
         />
         <button
           type="submit"
           disabled={state.kind === "sending"}
-          className="rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white transition hover:bg-slate-700 disabled:opacity-50 dark:bg-sky-500 dark:hover:bg-sky-400"
+          className="rounded-r-sm bg-accent px-5 text-sm font-medium text-accent-foreground transition hover:brightness-110 disabled:opacity-50"
         >
-          {state.kind === "sending" ? "…" : "Join"}
+          {state.kind === "sending" ? "…" : "Subscribe"}
         </button>
       </div>
 
       {state.kind === "error" ? (
-        <p role="alert" className="text-sm text-rose-600 dark:text-rose-400">
+        <p role="alert" className="text-sm text-[#ff9a7e]">
           {state.message}
         </p>
       ) : null}

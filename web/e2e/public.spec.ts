@@ -35,7 +35,9 @@ test.describe("public site", () => {
 
     // Seeded contests must actually reach the page; an empty grid here means
     // the API call failed and degraded silently.
-    await expect(page.getByRole("heading", { name: "Featured contests" })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { level: 2, name: /closing soon|latest open calls/i }),
+    ).toBeVisible();
     await expect(page.locator("article").first()).toBeVisible();
   });
 
