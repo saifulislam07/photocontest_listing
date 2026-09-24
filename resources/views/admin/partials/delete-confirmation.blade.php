@@ -59,8 +59,8 @@
                     }
 
                     confirmSubmit(form, {
-                        title: 'Delete selected items?',
-                        text: selected + ' selected item(s) will be deleted.',
+                        title: form.dataset.confirmTitle || 'Delete selected items?',
+                        text: selected + ' selected item(s) will be deleted.' + (form.dataset.confirmText ? ' ' + form.dataset.confirmText : ''),
                         confirmButtonText: 'Delete selected',
                     });
                 });

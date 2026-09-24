@@ -6,6 +6,8 @@
     @include('admin.partials.responsive-css')
 @endsection
 
+@include('admin.partials.delete-confirmation')
+
 @section('content_header')
     <div class="admin-page-heading">
         <h1>Members</h1>
@@ -46,9 +48,22 @@
 
     <div class="card">
         <div class="card-body table-responsive">
+            <form id="bulk-delete-members" method="post" action="{{ route('admin.members.bulk-destroy') }}" data-bulk-delete-form
+                data-confirm-title="Delete selected members?"
+                data-confirm-text="Their subscriptions, payment history, saved contests and devices are deleted with them. This cannot be undone.">
+                @csrf
+                @method('delete')
+            </form>
+            <div class="admin-bulk-actions">
+                <button class="btn btn-outline-danger" type="submit" form="bulk-delete-members">Delete selected</button>
+                <span class="text-muted small">Staff accounts and your own account cannot be selected.</span>
+            </div>
             <table class="table table-striped table-hover">
                 <thead>
                     <tr>
+                        <th class="admin-row-check">
+                            <input type="checkbox" data-check-all="members" aria-label="Select all members">
+                        </th>
                         <th>Member</th>
                         <th>Roles</th>
                         <th>Subscription</th>
@@ -67,6 +82,11 @@
                                 ->first();
                         @endphp
                         <tr>
+                            <td>
+                                @unless ($member->is(auth()->user()) || $member->roles->pluck('name')->intersect($staffRoles)->isNotEmpty())
+                                    <input type="checkbox" name="ids[]" value="{{ $member->id }}" form="bulk-delete-members" data-check-group="members" aria-label="Select {{ $member->name }}">
+                                @endunless
+                            </td>
                             <td>
                                 <strong>{{ $member->name }}</strong>
                                 <div class="text-muted small">{{ $member->email }}</div>
@@ -95,7 +115,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td class="text-center text-muted py-4" colspan="6">No members found.</td>
+                            <td class="text-center text-muted py-4" colspan="7">No members found.</td>
                         </tr>
                     @endforelse
                 </tbody>

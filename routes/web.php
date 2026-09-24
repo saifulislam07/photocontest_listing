@@ -70,7 +70,10 @@ Route::prefix('admin')
                 'contest-sites' => 'contest_site',
             ]);
         });
-        Route::get('members', [MemberController::class, 'index'])->middleware('can:Manage users')->name('members.index');
+        Route::middleware('can:Manage users')->group(function () {
+            Route::get('members', [MemberController::class, 'index'])->name('members.index');
+            Route::delete('members/bulk-delete', [MemberController::class, 'bulkDestroy'])->name('members.bulk-destroy');
+        });
         Route::middleware('can:Manage email marketing')->group(function () {
             Route::get('email-marketing', [EmailMarketingController::class, 'index'])->name('email-marketing.index');
             Route::post('email-marketing/subscribers', [EmailMarketingController::class, 'storeSubscriber'])->name('email-marketing.subscribers.store');
