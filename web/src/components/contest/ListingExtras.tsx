@@ -95,7 +95,10 @@ export async function FreeContestsPanel({ contests, total }: { contests: Contest
         ) : null}
       </div>
 
-      <ol className="flex flex-1 flex-col gap-3">
+      {/* min-w-0: a flex item never shrinks below its content by default, so a
+          long prize line would stretch the list past the section instead of
+          truncating. */}
+      <ol className="flex min-w-0 flex-1 flex-col gap-3">
         {contests.map((contest, index) => (
           <li key={contest.id} className="flex items-center gap-4 rounded-lg bg-background p-3 text-foreground">
             <div className="relative size-18 shrink-0 overflow-hidden rounded-sm bg-secondary">
