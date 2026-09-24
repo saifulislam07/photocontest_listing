@@ -79,6 +79,9 @@
                             </td>
                             <td>
                                 <strong>{{ $contest->title }}</strong>
+                                @if ($contest->is_featured)
+                                    <span class="badge badge-warning ml-1">Featured</span>
+                                @endif
                                 <div class="text-muted small">{{ $contest->organizer ?: 'Organizer not specified' }} / {{ $contest->country?->name ?? 'Global' }}</div>
                             </td>
                             <td>{{ $contest->category?->name ?? 'Open call' }}</td>

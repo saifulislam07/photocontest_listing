@@ -42,6 +42,7 @@ export type Contest = {
   official_url_visible: boolean;
   submission_url_visible: boolean;
   status: string;
+  is_featured?: boolean;
   published_at: string | null;
   created_at: string | null;
 };

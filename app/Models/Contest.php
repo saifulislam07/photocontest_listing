@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\Cache;
 
 class Contest extends Model
 {
@@ -21,7 +22,18 @@ class Contest extends Model
             'deadline' => 'date',
             'entry_fee' => 'decimal:2',
             'published_at' => 'datetime',
+            'is_featured' => 'boolean',
         ];
+    }
+
+    protected static function booted(): void
+    {
+        // The home payload is cached; a contest being published, featured or
+        // taken down should show there straight away, not in five minutes.
+        $forget = fn () => Cache::forget('api:v1:home');
+
+        static::saved($forget);
+        static::deleted($forget);
     }
 
     public function category(): BelongsTo

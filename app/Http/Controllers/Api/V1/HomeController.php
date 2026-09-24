@@ -25,9 +25,11 @@ class HomeController extends Controller
     public function __invoke()
     {
         $payload = Cache::remember('api:v1:home', now()->addMinutes(5), fn () => [
+            // Editor-picked contests lead; the newest fill the remaining slots.
             'featured_contests' => ContestResource::collection(
                 Contest::with(['category', 'country'])
                     ->where('status', 'published')
+                    ->orderByDesc('is_featured')
                     ->orderByDesc('published_at')
                     ->orderByDesc('id')
                     ->take(8)

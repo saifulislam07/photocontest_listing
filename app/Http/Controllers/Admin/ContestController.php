@@ -147,6 +147,10 @@ class ContestController extends Controller
     /** Validated fields that map straight onto columns; the upload is handled separately. */
     private function attributes(ContestRequest $request): array
     {
-        return $request->safe()->except(['banner', 'remove_banner']);
+        return [
+            ...$request->safe()->except(['banner', 'remove_banner', 'is_featured']),
+            // An unticked checkbox is simply absent from the request.
+            'is_featured' => $request->boolean('is_featured'),
+        ];
     }
 }

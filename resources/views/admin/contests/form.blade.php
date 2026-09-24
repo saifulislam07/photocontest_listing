@@ -61,6 +61,13 @@
             <x-adminlte-input name="seo_title" label="SEO title / teaser" value="{{ old('seo_title', $contest->seo_title) }}" />
             <x-adminlte-textarea name="seo_description" label="SEO description / short description">{{ old('seo_description', $contest->seo_description) }}</x-adminlte-textarea>
             <x-adminlte-textarea name="seo_keywords" label="SEO keywords">{{ old('seo_keywords', $contest->seo_keywords) }}</x-adminlte-textarea>
+            <div class="form-group">
+                <div class="custom-control custom-checkbox">
+                    <input type="checkbox" class="custom-control-input" id="is_featured" name="is_featured" value="1" @checked(old('is_featured', $contest->is_featured))>
+                    <label class="custom-control-label" for="is_featured">Featured on the homepage</label>
+                </div>
+                <small class="form-text text-muted">Featured contests lead the homepage; the first one with a banner becomes the big hero.</small>
+            </div>
             <x-adminlte-select name="status" label="Status">
                 @foreach (['pending', 'published', 'archived', 'rejected'] as $status)
                     <option value="{{ $status }}" @selected(old('status', $contest->status ?: 'pending') === $status)>{{ ucfirst($status) }}</option>

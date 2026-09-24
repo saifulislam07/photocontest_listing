@@ -42,6 +42,11 @@ class ContestFactory extends Factory
         return $this->state(fn () => ['status' => 'published', 'published_at' => now()->subDay()]);
     }
 
+    public function featured(): static
+    {
+        return $this->state(fn () => ['is_featured' => true]);
+    }
+
     public function pending(): static
     {
         return $this->state(fn () => ['status' => 'pending', 'published_at' => null]);

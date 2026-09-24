@@ -21,9 +21,19 @@ export async function getEditorial() {
   };
 }
 
-/** A featured contest with artwork, since the hero is built around the image. */
+/**
+ * The hero contest. An editor's pick with artwork wins, then any editor's
+ * pick, then anything with artwork — the hero is built around the image.
+ */
 export function pickHero(featured: Contest[], listed: Contest[] = []): Contest | null {
   const candidates = [...featured, ...listed];
+  const picked = candidates.filter((contest) => contest.is_featured);
 
-  return candidates.find((contest) => contest.banner_url) ?? candidates[0] ?? null;
+  return (
+    picked.find((contest) => contest.banner_url) ??
+    picked[0] ??
+    candidates.find((contest) => contest.banner_url) ??
+    candidates[0] ??
+    null
+  );
 }
