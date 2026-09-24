@@ -17,7 +17,7 @@ class ContestSourceFilterTest extends AdminTestCase
         $this->get(route('admin.contests.index', ['source' => 'photocontestguru']))
             ->assertOk()
             ->assertSee('Imported One')
-            ->assertSee('Imported: Photo Contest Guru')
+            ->assertSee('Imported from Photo Contest Guru')
             ->assertDontSee('Hand Made')
             ->assertSee('6 published, 1 held for review');
 

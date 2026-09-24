@@ -106,11 +106,11 @@
                                     <span class="badge badge-warning ml-1">Featured</span>
                                 @endif
                                 @if ($contest->source)
-                                    <a class="badge badge-info ml-1" href="{{ $contest->source_url }}" target="_blank" rel="noopener">Imported: {{ $sources[$contest->source] ?? $contest->source }}</a>
+                                    <a class="badge badge-info ml-1" href="{{ $contest->source_url }}" target="_blank" rel="noopener" title="Imported from {{ $sources[$contest->source] ?? $contest->source }}"><i class="fas fa-cloud-download-alt mr-1"></i>{{ $sources[$contest->source] ?? $contest->source }}</a>
                                 @endif
                                 <div class="text-muted small">{{ $contest->organizer ?: 'Organizer not specified' }} / {{ $contest->country?->name ?? 'Global' }}</div>
                                 @if ($contest->import_notes)
-                                    <div class="small text-danger">Check before publishing: {{ $contest->import_notes }}</div>
+                                    <div class="admin-row-note"><i class="fas fa-exclamation-triangle mr-1"></i>Check before publishing: {{ $contest->import_notes }}</div>
                                 @endif
                             </td>
                             <td>{{ $contest->category?->name ?? 'Open call' }}</td>

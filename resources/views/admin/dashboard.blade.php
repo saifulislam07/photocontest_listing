@@ -116,7 +116,7 @@
                                         <div class="text-muted small">{{ $contest->country?->name ?? 'Global' }}</div>
                                     </td>
                                     <td><span class="badge badge-{{ $contest->status === 'published' ? 'success' : 'secondary' }}">{{ ucfirst($contest->status) }}</span></td>
-                                    <td>{{ $contest->deadline?->format('Y-m-d') ?? 'Rolling' }}</td>
+                                    <td class="text-nowrap">{{ $contest->deadline?->format('Y-m-d') ?? 'Rolling' }}</td>
                                     <td>{{ $contest->category?->name ?? 'Open call' }}</td>
                                 </tr>
                             @empty

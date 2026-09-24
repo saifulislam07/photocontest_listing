@@ -49,12 +49,11 @@
                     }).length;
 
                     if (! selected) {
-                        if (typeof Swal === 'undefined') {
+                        if (typeof window.adminToast === 'function') {
+                            window.adminToast('info', 'Tick the rows you want to delete first.', 'Nothing selected');
+                        } else {
                             alert('Please select at least one item.');
-                            return;
                         }
-
-                        Swal.fire('Nothing selected', 'Please select at least one item.', 'info');
                         return;
                     }
 

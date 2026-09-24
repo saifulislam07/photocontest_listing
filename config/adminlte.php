@@ -55,8 +55,9 @@ return [
     |
     */
 
+    // Inter comes with the AdminTheme plugin below, matching the website.
     'google_fonts' => [
-        'allowed' => true,
+        'allowed' => false,
     ],
 
     /*
@@ -71,9 +72,9 @@ return [
     |
     */
 
-    'logo' => '<b>Photo</b>Contests',
-    'logo_img' => 'vendor/adminlte/dist/img/AdminLTELogo.png',
-    'logo_img_class' => 'brand-image img-circle elevation-3',
+    'logo' => 'Photo Contests',
+    'logo_img' => 'images/admin-logo.svg',
+    'logo_img_class' => 'brand-image',
     'logo_img_xl' => null,
     'logo_img_xl_class' => 'brand-image-xs',
     'logo_img_alt' => 'Admin Logo',
@@ -433,6 +434,23 @@ return [
     */
 
     'plugins' => [
+        // The panel's look: the website's colours and type. Loaded after
+        // adminlte.min.css on every page. See public/css/admin-theme.css.
+        'AdminTheme' => [
+            'active' => true,
+            'files' => [
+                [
+                    'type' => 'css',
+                    'asset' => false,
+                    'location' => 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap',
+                ],
+                [
+                    'type' => 'css',
+                    'asset' => true,
+                    'location' => 'css/admin-theme.css',
+                ],
+            ],
+        ],
         'Datatables' => [
             'active' => false,
             'files' => [

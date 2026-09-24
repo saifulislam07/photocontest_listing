@@ -50,6 +50,9 @@
         @endif
 
     </div>
+
+    {{-- Flash messages --}}
+    @include('admin.partials.toasts')
 @stop
 
 @section('adminlte_js')
