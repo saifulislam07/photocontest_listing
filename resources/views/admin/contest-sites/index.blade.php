@@ -103,7 +103,7 @@
                 <div class="text-muted small">
                     Showing {{ $sites->firstItem() ?? 0 }}-{{ $sites->lastItem() ?? 0 }} of {{ $sites->total() }} contest sites
                 </div>
-                {{ $sites->links() }}
+                {{ $sites->links('pagination::bootstrap-4') }}
             </div>
         </div>
     </div>

@@ -112,7 +112,7 @@
                 <div class="text-muted small">
                     Showing {{ $advertisements->firstItem() ?? 0 }}-{{ $advertisements->lastItem() ?? 0 }} of {{ $advertisements->total() }} sponsor placements
                 </div>
-                {{ $advertisements->links() }}
+                {{ $advertisements->links('pagination::bootstrap-4') }}
             </div>
         </div>
     </div>

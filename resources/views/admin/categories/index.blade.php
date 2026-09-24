@@ -94,7 +94,7 @@
 
             <div class="admin-pagination-footer">
                 <div class="text-muted small">{{ $categories->total() }} categories</div>
-                {{ $categories->links() }}
+                {{ $categories->links('pagination::bootstrap-4') }}
             </div>
         </div>
     </div>

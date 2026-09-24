@@ -113,7 +113,7 @@
                 <div class="text-muted small">
                     Showing {{ $contests->firstItem() ?? 0 }}-{{ $contests->lastItem() ?? 0 }} of {{ $contests->total() }} contests
                 </div>
-                {{ $contests->links() }}
+                {{ $contests->links('pagination::bootstrap-4') }}
             </div>
         </div>
     </div>

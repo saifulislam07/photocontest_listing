@@ -103,7 +103,7 @@
 
             <div class="admin-pagination-footer">
                 <div class="text-muted small">{{ $posts->total() }} posts</div>
-                {{ $posts->links() }}
+                {{ $posts->links('pagination::bootstrap-4') }}
             </div>
         </div>
     </div>

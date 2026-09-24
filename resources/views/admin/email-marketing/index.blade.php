@@ -146,7 +146,7 @@
                         <div class="text-muted small">
                             Showing {{ $subscribers->firstItem() ?? 0 }}-{{ $subscribers->lastItem() ?? 0 }} of {{ $subscribers->total() }} subscribers
                         </div>
-                        {{ $subscribers->links() }}
+                        {{ $subscribers->links('pagination::bootstrap-4') }}
                     </div>
                 </div>
             </div>

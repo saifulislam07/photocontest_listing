@@ -66,7 +66,7 @@
             </tbody>
         </table>
         <div class="admin-pagination-footer">
-            {{ $packages->links() }}
+            {{ $packages->links('pagination::bootstrap-4') }}
         </div>
     </div></div>
 @endsection

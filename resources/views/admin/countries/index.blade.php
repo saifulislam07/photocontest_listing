@@ -94,7 +94,7 @@
 
             <div class="admin-pagination-footer">
                 <div class="text-muted small">{{ $countries->total() }} countries</div>
-                {{ $countries->links() }}
+                {{ $countries->links('pagination::bootstrap-4') }}
             </div>
         </div>
     </div>
