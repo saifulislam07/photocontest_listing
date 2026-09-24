@@ -26,13 +26,14 @@ class HomeController extends Controller
     {
         $payload = Cache::remember('api:v1:home', now()->addMinutes(5), fn () => [
             // Editor-picked contests lead; the newest fill the remaining slots.
+            // Twelve: the featured row on the homepage is two rows of six.
             'featured_contests' => ContestResource::collection(
                 Contest::with(['category', 'country'])
                     ->where('status', 'published')
                     ->orderByDesc('is_featured')
                     ->orderByDesc('published_at')
                     ->orderByDesc('id')
-                    ->take(8)
+                    ->take(12)
                     ->get()
             )->resolve(),
 
