@@ -51,6 +51,29 @@ class ContestDetailDisplayTest extends TestCase
             ->assertJsonPath('data.banner_url', url('storage/contests/imported/aurora-photo-awards-2027-abc.png'));
     }
 
+    public function test_the_blade_page_lists_the_contests_closing_soon(): void
+    {
+        $this->contest();
+        $make = fn (string $title, int $days, string $status = 'published') => Contest::create([
+            'title' => $title,
+            'slug' => str($title)->slug(),
+            'status' => $status,
+            'deadline' => today()->addDays($days),
+        ]);
+        $make('Closes In Five Days', 5);
+        $make('Closes Tomorrow', 1);
+        $make('Closes Next Month', 40);
+        $make('Pending Draft', 2, 'pending');
+
+        $this->get('/contests/aurora-photo-awards-2027')
+            ->assertOk()
+            ->assertSee('Closing soon')
+            ->assertSeeInOrder(['Closes Tomorrow', 'Closes In Five Days'])
+            ->assertSee(today()->addDay()->format('j F Y'))
+            ->assertDontSee('Closes Next Month')
+            ->assertDontSee('Pending Draft');
+    }
+
     public function test_the_blade_page_shows_every_imported_detail(): void
     {
         $this->contest();

@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { ClosingSoon } from "@/components/contest/ClosingSoon";
 import { UnlockLink } from "@/components/contest/UnlockLink";
 import { SponsorSlot } from "@/components/SponsorSlot";
 import { env } from "@/lib/env";
@@ -145,7 +146,9 @@ export default async function ContestDetailPage({
           ) : null}
         </article>
 
-        <aside className="space-y-5 lg:sticky lg:top-24 lg:self-start">
+        {/* Not sticky: with the Closing soon list it is taller than the
+            screen, and a sticky column that tall cuts off its own bottom. */}
+        <aside className="space-y-5 lg:self-start">
           <dl className="rounded-xl border border-slate-200 bg-white p-5 text-sm dark:border-slate-800 dark:bg-slate-900">
             <Fact label="Deadline" value={formatDate(contest.deadline)} />
             <Fact label="Entry fee" value={formatMoney(contest.entry_fee, contest.currency)} />
@@ -159,6 +162,8 @@ export default async function ContestDetailPage({
           <UnlockLink slug={contest.slug} />
 
           <SponsorSlot placement="contest_detail_sidebar" layout="stack" />
+
+          <ClosingSoon excludeSlug={contest.slug} />
         </aside>
       </div>
     </div>

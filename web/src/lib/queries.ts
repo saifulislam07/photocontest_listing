@@ -89,6 +89,18 @@ export function getContestOrNull(slug: string) {
   });
 }
 
+/**
+ * The contests whose deadline is nearest (within 14 days), soonest first.
+ * One cached list shared by every contest page's sidebar.
+ */
+export function getClosingSoon(limit = 10) {
+  return apiListOrEmpty<Contest>("/contests", {
+    query: { deadline_soon: true, per_page: limit },
+    revalidate: REVALIDATE.listing,
+    tags: ["contests"],
+  });
+}
+
 export function getContestFilters() {
   return apiDataOrNull<ContestFilters>("/contests/filters", {
     revalidate: REVALIDATE.listing,

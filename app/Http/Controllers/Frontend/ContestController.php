@@ -38,7 +38,18 @@ class ContestController extends Controller
         ContestViews::record($contest, $request);
         $contest->load(['category', 'country', 'tags']);
 
-        return view('frontend.contests.show', compact('contest'));
+        // Sidebar: the next deadlines, soonest first (same window as the
+        // "Deadline soon" listing).
+        $closingSoon = Contest::query()
+            ->where('status', 'published')
+            ->whereKeyNot($contest->getKey())
+            ->whereBetween('deadline', [today(), today()->addDays(14)])
+            ->orderBy('deadline')
+            ->orderBy('id')
+            ->limit(10)
+            ->get(['id', 'title', 'slug', 'deadline']);
+
+        return view('frontend.contests.show', compact('contest', 'closingSoon'));
     }
 
     public function createSubmission()
