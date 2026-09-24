@@ -41,9 +41,11 @@ export async function POST(request: NextRequest) {
   }
 
   for (const tag of tags) {
-    // Next 16 requires an explicit cache profile; "max" expires the entry so
-    // the next request refetches, which is exactly what a publish wants.
-    revalidateTag(tag, "max");
+    // expire: 0, not "max". "max" is stale-while-revalidate: the next visitor
+    // is still served the old page while a new one builds, so a contest an
+    // editor just deleted kept showing. An admin change must take effect on
+    // the very next request.
+    revalidateTag(tag, { expire: 0 });
   }
 
   return NextResponse.json({ ok: true, revalidated: tags });

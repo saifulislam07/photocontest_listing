@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Support\ApiCache;
+use App\Support\WebCache;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -14,7 +15,10 @@ class Country extends Model
 
     protected static function booted(): void
     {
-        $flush = fn () => ApiCache::forgetTaxonomy('countries');
+        $flush = function (self $country) {
+            ApiCache::forgetTaxonomy('countries');
+            WebCache::purge('taxonomy', 'contests', "country:{$country->slug}");
+        };
 
         static::saved($flush);
         static::deleted($flush);

@@ -92,8 +92,9 @@ class SubscriptionPackageController extends Controller
         ]);
 
         $deletable = SubscriptionPackage::whereIn('id', $data['ids'])->whereDoesntHave('subscriptions');
-        $deleted = (clone $deletable)->count();
-        $deletable->delete();
+        $packages = $deletable->get();
+        $deleted = $packages->count();
+        $packages->each->delete();
 
         $kept = count($data['ids']) - $deleted;
         $response = back()->with('status', "{$deleted} packages deleted.");

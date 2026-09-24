@@ -28,6 +28,13 @@ return [
         'key' => env('RESEND_KEY'),
     ],
 
+    // The Next.js site. After content changes Laravel asks it to drop the
+    // affected cached pages (App\Support\WebCache).
+    'web' => [
+        'revalidate_url' => env('WEB_REVALIDATE_URL'),
+        'revalidate_secret' => env('WEB_REVALIDATE_SECRET'),
+    ],
+
     'slack' => [
         'notifications' => [
             'bot_user_oauth_token' => env('SLACK_BOT_USER_OAUTH_TOKEN'),

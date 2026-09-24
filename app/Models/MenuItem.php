@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Support\ApiCache;
+use App\Support\WebCache;
 use Illuminate\Database\Eloquent\Model;
 
 class MenuItem extends Model
@@ -16,7 +17,10 @@ class MenuItem extends Model
 
     protected static function booted(): void
     {
-        $flush = fn (self $item) => ApiCache::forgetMenu(Menu::whereKey($item->menu_id)->value('location'));
+        $flush = function (self $item) {
+            ApiCache::forgetMenu(Menu::whereKey($item->menu_id)->value('location'));
+            WebCache::purge('menus');
+        };
 
         static::saved($flush);
         static::deleted($flush);

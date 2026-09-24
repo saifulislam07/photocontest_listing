@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\WebCache;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Cache;
 
@@ -15,7 +16,11 @@ class SiteSetting extends Model
      */
     protected static function booted(): void
     {
-        $forget = fn (self $setting) => Cache::forget(static::cacheKey($setting->key));
+        $forget = function (self $setting) {
+            Cache::forget(static::cacheKey($setting->key));
+            // Settings reach the site through app-config (website text etc.).
+            WebCache::purge('config');
+        };
 
         static::saved($forget);
         static::deleted($forget);

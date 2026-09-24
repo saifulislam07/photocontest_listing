@@ -44,6 +44,9 @@ export const API_ENV: Record<string, string> = {
   API_LOG_SAMPLE_RATE: "1",
   FRONTEND_URL: WEB_URL,
   CORS_ALLOWED_ORIGINS: WEB_URL,
+  // The suite must not purge the cache of a dev server running on :3000.
+  WEB_REVALIDATE_URL: "",
+  WEB_REVALIDATE_SECRET: "",
 
   /*
    * The suite signs in far more often than a person would, and the real

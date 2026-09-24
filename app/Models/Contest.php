@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Support\ApiCache;
+use App\Support\WebCache;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -30,9 +31,10 @@ class Contest extends Model
     {
         // The home payload and the facet counts are cached; a contest being
         // published, featured or taken down should show straight away.
-        $forget = function () {
+        $forget = function (self $contest) {
             ApiCache::forgetHome();
             ApiCache::forgetFilters();
+            WebCache::purge('contests', "contest:{$contest->slug}");
         };
 
         static::saved($forget);

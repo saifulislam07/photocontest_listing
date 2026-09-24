@@ -33,6 +33,9 @@
              means password-reset mail keeps pointing at the Blade routes.
              Tests that cover the React flow set app.frontend_url themselves. -->
         <env name="FRONTEND_URL" value=""/>
+        <!-- Never purge a developer's running web app from the test suite. -->
+        <env name="WEB_REVALIDATE_URL" value=""/>
+        <env name="WEB_REVALIDATE_SECRET" value=""/>
         <env name="PULSE_ENABLED" value="false"/>
         <env name="QUEUE_CONNECTION" value="sync"/>
         <env name="SESSION_DRIVER" value="array"/>

@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Support\ApiCache;
+use App\Support\WebCache;
 use Illuminate\Database\Eloquent\Model;
 
 class Menu extends Model
@@ -18,6 +19,7 @@ class Menu extends Model
     {
         $flush = function (self $menu) {
             ApiCache::forgetMenu($menu->location);
+            WebCache::purge('menus');
 
             // A renamed location leaves the old key cached otherwise.
             if ($menu->isDirty('location') || $menu->wasChanged('location')) {

@@ -81,7 +81,8 @@ class AdvertisementController extends Controller
             'ids.*' => ['integer', 'exists:advertisements,id'],
         ]);
 
-        Advertisement::whereIn('id', $data['ids'])->delete();
+        // Model by model so each deletion clears the site's cache and its image.
+        Advertisement::whereIn('id', $data['ids'])->get()->each->delete();
 
         return back()->with('status', count($data['ids']).' sponsor placements deleted.');
     }

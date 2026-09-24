@@ -139,7 +139,9 @@ class ContestController extends Controller
             'ids.*' => ['integer', 'exists:contests,id'],
         ]);
 
-        Contest::whereIn('id', $data['ids'])->delete();
+        // Model by model, not one query: the deleted event clears the API
+        // cache and tells the website to drop the pages.
+        Contest::whereIn('id', $data['ids'])->get()->each->delete();
 
         return back()->with('status', count($data['ids']).' contests deleted.');
     }
