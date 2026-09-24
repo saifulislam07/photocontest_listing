@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import type { ApiMeta } from "@/lib/api-client";
 import type { Contest, ContestFilters } from "@/lib/types";
+import { SponsorSlot, type SponsorPlacement } from "@/components/SponsorSlot";
 import { ContestFilterBar } from "./ContestFilterBar";
 import { ContestList } from "./ContestListRow";
 import { FeaturedHero } from "./FeaturedHero";
@@ -25,6 +26,8 @@ export function ContestListing({
   headerLink,
   filterBasePath,
   titleLevel = 1,
+  sponsorTop = "contests_top",
+  sponsorBottom = "contests_sidebar",
   children,
 }: {
   title: string;
@@ -40,6 +43,9 @@ export function ContestListing({
   headerLink?: { href: string; label: string };
   filterBasePath?: string;
   titleLevel?: 1 | 2;
+  /** Sponsor placements above and below the list; null leaves the slot out. */
+  sponsorTop?: SponsorPlacement | null;
+  sponsorBottom?: SponsorPlacement | null;
   children?: React.ReactNode;
 }) {
   const Title = titleLevel === 1 ? "h1" : "h2";
@@ -51,6 +57,8 @@ export function ContestListing({
       {showFilters ? <ContestFilterBar filters={filters ?? null} basePath={filterBasePath} /> : null}
 
       <div className="mx-auto max-w-360 px-4 pt-10 sm:px-6 lg:px-10">
+        {sponsorTop ? <SponsorSlot placement={sponsorTop} className="mb-8" /> : null}
+
         <header className="mb-4 flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
           <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
             <Title className="font-headings text-3xl font-bold tracking-tight">{title}</Title>
@@ -73,6 +81,8 @@ export function ContestListing({
         <ContestList contests={contests} />
 
         <Pagination meta={meta} basePath={basePath} searchParams={searchParams} />
+
+        {sponsorBottom ? <SponsorSlot placement={sponsorBottom} className="mt-8" /> : null}
 
         {children}
       </div>

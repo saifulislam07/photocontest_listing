@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { UnlockLink } from "@/components/contest/UnlockLink";
+import { SponsorSlot } from "@/components/SponsorSlot";
 import { env } from "@/lib/env";
 import { getContestOrNull } from "@/lib/queries";
 import type { Contest } from "@/lib/types";
@@ -140,6 +141,8 @@ export default async function ContestDetailPage({
           {/* Session and quota are resolved inside this client component, so
               the page around it stays static and CDN-cacheable. */}
           <UnlockLink slug={contest.slug} />
+
+          <SponsorSlot placement="contest_detail_sidebar" layout="stack" />
         </aside>
       </div>
     </div>

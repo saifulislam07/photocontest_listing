@@ -10,13 +10,17 @@ use Illuminate\Support\Facades\Storage;
 
 class AdvertisementController extends Controller
 {
+    /**
+     * Keys are what the web app asks the API for; labels say where each one
+     * shows on the site.
+     */
     public const PLACEMENTS = [
-        'home_hero' => 'Home: after hero',
-        'home_featured' => 'Home: after featured contests',
-        'home_sidebar' => 'Home: sidebar',
-        'contests_top' => 'Contest directory: top',
-        'contests_sidebar' => 'Contest directory: sidebar',
-        'contest_detail_sidebar' => 'Contest detail: sidebar',
+        'home_hero' => 'Home: under the filters, above the list',
+        'home_featured' => 'Home: after the contest list',
+        'home_sidebar' => 'Home: before the journal',
+        'contests_top' => 'Contest listings: above the list',
+        'contests_sidebar' => 'Contest listings: below the list',
+        'contest_detail_sidebar' => 'Contest page: right-hand column',
     ];
 
     public function index(Request $request)

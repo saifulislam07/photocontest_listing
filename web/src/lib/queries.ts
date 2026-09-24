@@ -165,12 +165,15 @@ export function getMenu(location: string) {
 }
 
 /**
- * Sponsor slots are time-windowed, so they are never cached: a stale cache
- * would show an expired ad or hide a live one.
+ * Sponsor slots are time-windowed, so they are cached for one minute only: a
+ * campaign starts or ends at most a minute late. Leaving them uncached would
+ * turn every page that shows an ad from static into dynamic rendering.
  */
 export function getAdvertisements(placement: string) {
   return apiDataOrNull<Advertisement[]>("/advertisements", {
     query: { placement },
+    revalidate: 60,
+    tags: ["ads"],
   });
 }
 

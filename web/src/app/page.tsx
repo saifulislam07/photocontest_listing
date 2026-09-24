@@ -1,5 +1,6 @@
 import { ContestListing } from "@/components/contest/ContestListing";
 import { FreeContestsPanel, JournalStrip, TrustBanner } from "@/components/contest/ListingExtras";
+import { SponsorSlot } from "@/components/SponsorSlot";
 import { getEditorial, pickHero } from "@/lib/editorial";
 import { getContestFilters } from "@/lib/queries";
 import { getSiteContent } from "@/lib/site-content";
@@ -47,9 +48,12 @@ export default async function HomePage() {
         filterBasePath="/contests"
         basePath="/"
         searchParams={{}}
+        sponsorTop="home_hero"
+        sponsorBottom="home_featured"
       >
         <TrustBanner filters={filters} />
         <FreeContestsPanel contests={editorial.free} total={filters?.fee.free ?? null} />
+        <SponsorSlot placement="home_sidebar" className="mt-10" />
         <JournalStrip posts={editorial.posts} />
       </ContestListing>
     </>
