@@ -15,6 +15,7 @@ export async function getEditorial() {
 
   return {
     featured: home?.featured_contests ?? [],
+    slider: home?.slider_contests ?? [],
     deadlineSoon: home?.deadline_soon ?? [],
     free: free.data,
     posts: posts.data.slice(0, 4),

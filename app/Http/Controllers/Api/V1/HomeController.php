@@ -36,6 +36,21 @@ class HomeController extends Controller
                     ->get()
             )->resolve(),
 
+            // The hero slider, in the order the editor published them. A closed
+            // contest makes a poor slide, so those drop out on their own.
+            'slider_contests' => ContestResource::collection(
+                Contest::with(['category', 'country'])
+                    ->where('status', 'published')
+                    ->where('is_slider', true)
+                    ->where(fn ($query) => $query
+                        ->whereNull('deadline')
+                        ->orWhere('deadline', '>=', today()->toDateString()))
+                    ->orderByDesc('published_at')
+                    ->orderByDesc('id')
+                    ->take(8)
+                    ->get()
+            )->resolve(),
+
             // whereDate() would wrap the column in DATE() and defeat the
             // (status, deadline) index; deadline is already a date column.
             'deadline_soon' => ContestResource::collection(

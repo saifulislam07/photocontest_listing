@@ -6,6 +6,7 @@ import { SponsorSlot, type SponsorPlacement } from "@/components/SponsorSlot";
 import { ContestFilterBar } from "./ContestFilterBar";
 import { ContestList } from "./ContestListRow";
 import { FeaturedHero } from "./FeaturedHero";
+import { HeroSlider } from "./HeroSlider";
 
 /**
  * Shared body for every listing view — /contests, its free/paid/closing-soon
@@ -23,6 +24,8 @@ export function ContestListing({
   searchParams,
   showFilters = true,
   hero,
+  slides = [],
+  lead,
   headerLink,
   filterBasePath,
   titleLevel = 1,
@@ -39,6 +42,10 @@ export function ContestListing({
   searchParams: Record<string, string | string[] | undefined>;
   showFilters?: boolean;
   hero?: Contest | null;
+  /** Contests picked for the hero slider; when present they replace `hero`. */
+  slides?: Contest[];
+  /** Rendered first in the content column, e.g. the featured row. */
+  lead?: React.ReactNode;
   /** Replaces the result count, e.g. "View all 28 →" on the home page. */
   headerLink?: { href: string; label: string };
   filterBasePath?: string;
@@ -52,11 +59,27 @@ export function ContestListing({
 
   return (
     <>
-      {hero ? <FeaturedHero contest={hero} /> : null}
+      {slides.length > 1 ? (
+        <HeroSlider
+          slides={slides.map((contest, index) => ({
+            id: contest.id,
+            title: contest.title,
+            node: (
+              <FeaturedHero contest={contest} headingId={`featured-title-${contest.id}`} priority={index === 0} />
+            ),
+          }))}
+        />
+      ) : slides.length === 1 ? (
+        <FeaturedHero contest={slides[0]} />
+      ) : hero ? (
+        <FeaturedHero contest={hero} />
+      ) : null}
 
       {showFilters ? <ContestFilterBar filters={filters ?? null} basePath={filterBasePath} /> : null}
 
       <div className="mx-auto max-w-360 px-4 pt-10 sm:px-6 lg:px-10">
+        {lead}
+
         {sponsorTop ? <SponsorSlot placement={sponsorTop} className="mb-8" /> : null}
 
         <header className="mb-4 flex flex-wrap items-end justify-between gap-x-6 gap-y-2">

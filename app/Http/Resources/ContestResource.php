@@ -35,6 +35,7 @@ class ContestResource extends JsonResource
             'submission_url_visible' => false,
             'status' => $this->status,
             'is_featured' => (bool) $this->is_featured,
+            'is_slider' => (bool) $this->is_slider,
             'published_at' => $this->published_at?->toIso8601String(),
             'created_at' => $this->created_at?->toIso8601String(),
         ];

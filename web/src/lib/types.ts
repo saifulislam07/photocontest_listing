@@ -51,6 +51,7 @@ export type Contest = {
   submission_url_visible: boolean;
   status: string;
   is_featured?: boolean;
+  is_slider?: boolean;
   published_at: string | null;
   created_at: string | null;
 };
@@ -112,6 +113,8 @@ export type Advertisement = {
 
 export type HomePayload = {
   featured_contests: Contest[];
+  /** Editor-picked hero slides; absent from payloads cached before it existed. */
+  slider_contests?: Contest[];
   deadline_soon: Contest[];
   categories: Category[];
   latest_posts: BlogPost[];

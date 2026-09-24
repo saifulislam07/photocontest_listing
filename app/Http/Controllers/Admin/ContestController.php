@@ -157,9 +157,10 @@ class ContestController extends Controller
     private function attributes(ContestRequest $request): array
     {
         return [
-            ...$request->safe()->except(['banner', 'remove_banner', 'is_featured']),
+            ...$request->safe()->except(['banner', 'remove_banner', 'is_featured', 'is_slider']),
             // An unticked checkbox is simply absent from the request.
             'is_featured' => $request->boolean('is_featured'),
+            'is_slider' => $request->boolean('is_slider'),
             // An editor has now reviewed it, so the importer's doubts are settled.
             'import_notes' => null,
         ];

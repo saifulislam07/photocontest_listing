@@ -1,4 +1,5 @@
 import { ContestListing } from "@/components/contest/ContestListing";
+import { FeaturedRow } from "@/components/contest/FeaturedRow";
 import { FreeContestsPanel, JournalStrip, TrustBanner } from "@/components/contest/ListingExtras";
 import { SponsorSlot } from "@/components/SponsorSlot";
 import { getEditorial, pickHero } from "@/lib/editorial";
@@ -27,13 +28,18 @@ export default async function HomePage() {
   // never an empty table.
   const closing = editorial.deadlineSoon.length > 0;
   const contests = closing ? editorial.deadlineSoon : editorial.featured;
+  // Editor-picked slides rotate in the hero; without any, one contest is
+  // picked for it as before (and then left out of the featured row).
+  const hero = editorial.slider.length > 0 ? null : pickHero(editorial.featured, contests);
 
   return (
     <>
       <h1 className="sr-only">{content.site_name} — every photography contest worth entering, in one place</h1>
 
       <ContestListing
-        hero={pickHero(editorial.featured, contests)}
+        hero={hero}
+        slides={editorial.slider}
+        lead={<FeaturedRow contests={editorial.featured} excludeId={hero?.id} />}
         title={closing ? "Closing soon" : "Latest open calls"}
         titleLevel={2}
         description={

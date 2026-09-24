@@ -6,8 +6,20 @@ import type { Contest } from "@/lib/types";
 import { daysUntil, excerpt, formatMoneyShort } from "@/lib/utils";
 import { Countdown } from "./Countdown";
 
-/** Full-bleed feature for the contest at the top of the listing. */
-export function FeaturedHero({ contest }: { contest: Contest }) {
+/**
+ * Full-bleed feature for the contest at the top of the listing. Also one
+ * slide of HeroSlider, which passes a unique `headingId` per slide and lets
+ * only the first image load eagerly.
+ */
+export function FeaturedHero({
+  contest,
+  headingId = "featured-title",
+  priority = true,
+}: {
+  contest: Contest;
+  headingId?: string;
+  priority?: boolean;
+}) {
   const days = daysUntil(contest.deadline);
   const open = days === null || days >= 0;
   const href = `/contests/${contest.slug}`;
@@ -22,12 +34,12 @@ export function FeaturedHero({ contest }: { contest: Contest }) {
   ];
 
   return (
-    <section aria-labelledby="featured-title" className="relative isolate w-full overflow-hidden bg-ink">
+    <section aria-labelledby={headingId} className="relative isolate w-full overflow-hidden bg-ink">
       <Image
         src={contest.banner_url ?? HERO_FALLBACK}
         alt=""
         fill
-        priority
+        priority={priority}
         sizes="100vw"
         className="-z-20 object-cover"
       />
@@ -44,7 +56,7 @@ export function FeaturedHero({ contest }: { contest: Contest }) {
               Featured {contest.category?.name ?? "contest"}
             </p>
             <h2
-              id="featured-title"
+              id={headingId}
               className="mt-5 font-headings text-4xl leading-[1.02] font-bold tracking-tight text-accent-foreground sm:text-5xl lg:text-[76px]"
             >
               {contest.title}

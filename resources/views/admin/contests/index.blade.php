@@ -105,6 +105,9 @@
                                 @if ($contest->is_featured)
                                     <span class="badge badge-warning ml-1">Featured</span>
                                 @endif
+                                @if ($contest->is_slider)
+                                    <span class="badge badge-primary ml-1"><i class="fas fa-images mr-1"></i>Slider</span>
+                                @endif
                                 @if ($contest->source)
                                     <a class="badge badge-info ml-1" href="{{ $contest->source_url }}" target="_blank" rel="noopener" title="Imported from {{ $sources[$contest->source] ?? $contest->source }}"><i class="fas fa-cloud-download-alt mr-1"></i>{{ $sources[$contest->source] ?? $contest->source }}</a>
                                 @endif

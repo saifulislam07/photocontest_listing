@@ -101,7 +101,14 @@
                                     <input type="checkbox" class="custom-control-input" id="is_featured" name="is_featured" value="1" @checked(old('is_featured', $contest->is_featured))>
                                     <label class="custom-control-label" for="is_featured">Featured on the homepage</label>
                                 </div>
-                                <small class="form-text text-muted">Featured contests lead the homepage; the first one with a banner becomes the big hero.</small>
+                                <small class="form-text text-muted">Shown in the "Featured contests" row on the homepage.</small>
+                            </div>
+                            <div class="form-group">
+                                <div class="custom-control custom-checkbox">
+                                    <input type="checkbox" class="custom-control-input" id="is_slider" name="is_slider" value="1" @checked(old('is_slider', $contest->is_slider))>
+                                    <label class="custom-control-label" for="is_slider">Show in the homepage slider</label>
+                                </div>
+                                <small class="form-text text-muted">Rotates in the big hero at the top of the homepage. Give it a wide banner; closed contests drop out on their own.</small>
                             </div>
                             @if ($contest->source)
                                 <p class="small text-muted mb-3">
