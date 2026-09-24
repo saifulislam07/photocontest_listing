@@ -16,10 +16,24 @@
 @endsection
 
 @section('content')
+    @foreach ($importRuns as $run)
+        <div class="alert alert-{{ ['completed' => 'light', 'skipped' => 'light', 'running' => 'info'][$run->status] ?? 'warning' }} small py-2">
+            <strong>{{ $sources[$run->source] ?? $run->source }}</strong> import {{ $run->status }}
+            {{ ($run->finished_at ?? $run->started_at)?->diffForHumans() }}:
+            {{ $run->published }} published, {{ $run->held }} held for review, {{ $run->duplicates }} already listed, {{ $run->skipped }} skipped.
+            @if ($run->deferred)
+                {{ $run->deferred }} left for the next run (request limit).
+            @endif
+            @if ($run->error)
+                <span class="text-muted">{{ $run->error }}</span>
+            @endif
+        </div>
+    @endforeach
+
     <div class="card">
         <div class="card-body">
             <form class="row" method="get" action="{{ route('admin.contests.index') }}">
-                <div class="col-md-4">
+                <div class="col-md-2">
                     <x-adminlte-input name="q" label="Search" placeholder="Title, organizer, category, country" value="{{ request('q') }}" />
                 </div>
                 <div class="col-md-2">
@@ -27,6 +41,15 @@
                         <option value="">All status</option>
                         @foreach (['pending', 'published', 'archived', 'rejected'] as $status)
                             <option value="{{ $status }}" @selected(request('status') === $status)>{{ ucfirst($status) }}</option>
+                        @endforeach
+                    </x-adminlte-select>
+                </div>
+                <div class="col-md-2">
+                    <x-adminlte-select name="source" label="Source">
+                        <option value="">All sources</option>
+                        <option value="manual" @selected(request('source') === 'manual')>Added by hand</option>
+                        @foreach ($sources as $key => $name)
+                            <option value="{{ $key }}" @selected(request('source') === $key)>{{ $name }}</option>
                         @endforeach
                     </x-adminlte-select>
                 </div>
@@ -82,7 +105,13 @@
                                 @if ($contest->is_featured)
                                     <span class="badge badge-warning ml-1">Featured</span>
                                 @endif
+                                @if ($contest->source)
+                                    <a class="badge badge-info ml-1" href="{{ $contest->source_url }}" target="_blank" rel="noopener">Imported: {{ $sources[$contest->source] ?? $contest->source }}</a>
+                                @endif
                                 <div class="text-muted small">{{ $contest->organizer ?: 'Organizer not specified' }} / {{ $contest->country?->name ?? 'Global' }}</div>
+                                @if ($contest->import_notes)
+                                    <div class="small text-danger">Check before publishing: {{ $contest->import_notes }}</div>
+                                @endif
                             </td>
                             <td>{{ $contest->category?->name ?? 'Open call' }}</td>
                             <td><span class="badge badge-{{ $contest->status === 'published' ? 'success' : 'secondary' }}">{{ ucfirst($contest->status) }}</span></td>

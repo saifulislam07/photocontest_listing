@@ -26,3 +26,11 @@ Schedule::command('telemetry:prune')
     ->dailyAt('03:30')
     ->withoutOverlapping()
     ->runInBackground();
+
+// Pull new contests from external listing sites (config/contest_import.php)
+// into the admin list as pending. Once a day, at a quiet hour, on one server.
+Schedule::command('contests:import')
+    ->dailyAt(config('contest_import.schedule_at'))
+    ->withoutOverlapping()
+    ->onOneServer()
+    ->runInBackground();

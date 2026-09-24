@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\ContestRequest;
 use App\Models\Category;
 use App\Models\Contest;
+use App\Models\ContestImportRun;
 use App\Models\Country;
 use App\Support\Slug;
 use Illuminate\Http\Request;
@@ -37,11 +38,17 @@ class ContestController extends Controller
                 });
             })
             ->when($request->filled('status'), fn ($query) => $query->where('status', $request->status))
+            ->when($request->filled('source'), fn ($query) => $request->source === 'manual'
+                ? $query->whereNull('source')
+                : $query->where('source', $request->source))
             ->when($request->filled('deadline_from'), fn ($query) => $query->whereDate('deadline', '>=', $request->deadline_from))
             ->when($request->filled('deadline_to'), fn ($query) => $query->whereDate('deadline', '<=', $request->deadline_to));
 
         return view('admin.contests.index', [
             'contests' => $query->latest()->paginate(20)->withQueryString(),
+            'sources' => collect(config('contest_import.sources'))->map(fn ($source) => $source['name']),
+            // Latest run per source, so editors can see the daily import is alive.
+            'importRuns' => ContestImportRun::whereIn('id', ContestImportRun::selectRaw('max(id)')->groupBy('source'))->get(),
         ]);
     }
 
@@ -153,6 +160,8 @@ class ContestController extends Controller
             ...$request->safe()->except(['banner', 'remove_banner', 'is_featured']),
             // An unticked checkbox is simply absent from the request.
             'is_featured' => $request->boolean('is_featured'),
+            // An editor has now reviewed it, so the importer's doubts are settled.
+            'import_notes' => null,
         ];
     }
 }

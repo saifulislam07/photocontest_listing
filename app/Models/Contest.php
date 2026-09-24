@@ -24,6 +24,8 @@ class Contest extends Model
             'entry_fee' => 'decimal:2',
             'published_at' => 'datetime',
             'is_featured' => 'boolean',
+            'import_synced_at' => 'datetime',
+            'import_detail_at' => 'datetime',
         ];
     }
 
