@@ -34,9 +34,19 @@
 
     <div class="card">
         <div class="card-body table-responsive">
+            <form id="bulk-delete-categories" method="post" action="{{ route('admin.categories.bulk-destroy') }}" data-bulk-delete-form>
+                @csrf
+                @method('delete')
+            </form>
+            <div class="admin-bulk-actions">
+                <button class="btn btn-outline-danger" type="submit" form="bulk-delete-categories">Delete selected</button>
+            </div>
             <table class="table table-striped table-hover">
                 <thead>
                     <tr>
+                        <th class="admin-row-check">
+                            <input type="checkbox" data-check-all="categories" aria-label="Select all categories">
+                        </th>
                         <th>Name</th>
                         <th>Slug</th>
                         <th>Contests</th>
@@ -47,6 +57,9 @@
                 <tbody>
                     @forelse ($categories as $category)
                         <tr>
+                            <td>
+                                <input type="checkbox" name="ids[]" value="{{ $category->id }}" form="bulk-delete-categories" data-check-group="categories" aria-label="Select {{ $category->name }}">
+                            </td>
                             <td>
                                 <strong>{{ $category->name }}</strong>
                                 @if ($category->description)
@@ -73,7 +86,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td class="text-center text-muted py-4" colspan="5">No categories yet.</td>
+                            <td class="text-center text-muted py-4" colspan="6">No categories yet.</td>
                         </tr>
                     @endforelse
                 </tbody>

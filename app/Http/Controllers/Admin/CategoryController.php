@@ -53,6 +53,20 @@ class CategoryController extends Controller
         return back()->with('status', 'Category deleted.');
     }
 
+    public function bulkDestroy(Request $request)
+    {
+        $data = $request->validate([
+            'ids' => ['required', 'array', 'min:1'],
+            'ids.*' => ['integer', 'exists:categories,id'],
+        ]);
+
+        // Model by model, so each deletion clears the API and website caches.
+        $categories = Category::whereIn('id', $data['ids'])->get();
+        $categories->each->delete();
+
+        return back()->with('status', $categories->count().' categories deleted. Their contests are now “Open call”.');
+    }
+
     private function payload(CategoryRequest $request): array
     {
         return [...$request->safe()->except('is_active'), 'is_active' => $request->boolean('is_active')];

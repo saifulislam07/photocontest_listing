@@ -87,6 +87,7 @@ Route::prefix('admin')
             Route::resource('subscription-packages', AdminSubscriptionPackageController::class);
         });
         Route::middleware('can:Manage content')->group(function () {
+            Route::delete('categories/bulk-delete', [AdminCategoryController::class, 'bulkDestroy'])->name('categories.bulk-destroy');
             Route::resource('categories', AdminCategoryController::class)->except('show');
             Route::resource('countries', AdminCountryController::class)->except('show');
             Route::resource('menus', AdminMenuController::class)->except('show');

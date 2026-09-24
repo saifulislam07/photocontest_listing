@@ -91,6 +91,47 @@ class ContentAdminTest extends AdminTestCase
         $this->assertNull($contest->refresh()->country_id);
     }
 
+    public function test_categories_can_be_deleted_in_bulk_and_their_contests_survive(): void
+    {
+        $this->actingAsAdmin();
+        [$first, $second, $kept] = Category::factory()->count(3)->create();
+        $contest = Contest::factory()->published()->create(['category_id' => $first->id]);
+
+        $this->getJson('/api/v1/categories')->assertJsonCount(3, 'data'); // warm the cache
+
+        $this->delete(route('admin.categories.bulk-destroy'), ['ids' => [$first->id, $second->id]])
+            ->assertRedirect()
+            ->assertSessionHas('status', '2 categories deleted. Their contests are now “Open call”.');
+
+        $this->assertModelMissing($first);
+        $this->assertModelMissing($second);
+        $this->assertModelExists($kept);
+        $this->assertNull($contest->refresh()->category_id);
+        $this->getJson('/api/v1/categories')->assertJsonCount(1, 'data');
+    }
+
+    public function test_the_category_list_offers_bulk_delete(): void
+    {
+        $this->actingAsAdmin();
+        Category::factory()->create();
+
+        $this->get(route('admin.categories.index'))
+            ->assertOk()
+            ->assertSee('data-check-all="categories"', false)
+            ->assertSee('Delete selected');
+    }
+
+    public function test_bulk_delete_needs_a_selection_and_the_permission(): void
+    {
+        $this->actingAsAdmin();
+        $this->delete(route('admin.categories.bulk-destroy'), ['ids' => []])->assertSessionHasErrors('ids');
+
+        $category = Category::factory()->create();
+        $this->actingAsAdmin('Moderator');
+        $this->delete(route('admin.categories.bulk-destroy'), ['ids' => [$category->id]])->assertForbidden();
+        $this->assertModelExists($category);
+    }
+
     public function test_country_iso_codes_are_normalised(): void
     {
         $this->actingAsAdmin();
