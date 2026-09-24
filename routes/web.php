@@ -1,11 +1,16 @@
 <?php
 
 use App\Http\Controllers\Admin\AdvertisementController as AdminAdvertisementController;
+use App\Http\Controllers\Admin\BlogPostController as AdminBlogPostController;
+use App\Http\Controllers\Admin\CategoryController as AdminCategoryController;
 use App\Http\Controllers\Admin\ContestController as AdminContestController;
 use App\Http\Controllers\Admin\ContestSiteController;
+use App\Http\Controllers\Admin\CountryController as AdminCountryController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\EmailMarketingController;
 use App\Http\Controllers\Admin\MemberController;
+use App\Http\Controllers\Admin\MenuController as AdminMenuController;
+use App\Http\Controllers\Admin\PageController as AdminPageController;
 use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Admin\SubscriptionPackageController as AdminSubscriptionPackageController;
 use App\Http\Controllers\Frontend\BlogController;
@@ -68,6 +73,20 @@ Route::prefix('admin')
         Route::resource('advertisements', AdminAdvertisementController::class)->except('show');
         Route::delete('subscription-packages/bulk-delete', [AdminSubscriptionPackageController::class, 'bulkDestroy'])->name('subscription-packages.bulk-destroy');
         Route::resource('subscription-packages', AdminSubscriptionPackageController::class);
+        Route::middleware('can:Manage content')->group(function () {
+            Route::resource('categories', AdminCategoryController::class)->except('show');
+            Route::resource('countries', AdminCountryController::class)->except('show');
+            Route::resource('menus', AdminMenuController::class)->except('show');
+            Route::scopeBindings()->group(function () {
+                Route::post('menus/{menu}/items', [AdminMenuController::class, 'storeItem'])->name('menus.items.store');
+                Route::put('menus/{menu}/items/{item}', [AdminMenuController::class, 'updateItem'])->name('menus.items.update');
+                Route::delete('menus/{menu}/items/{item}', [AdminMenuController::class, 'destroyItem'])->name('menus.items.destroy');
+            });
+            Route::resource('blog-posts', AdminBlogPostController::class)->except('show')->parameters([
+                'blog-posts' => 'blog_post',
+            ]);
+            Route::resource('pages', AdminPageController::class)->except('show');
+        });
         Route::get('settings', [SettingController::class, 'edit'])->name('settings.edit');
         Route::put('settings', [SettingController::class, 'update'])->name('settings.update');
     });

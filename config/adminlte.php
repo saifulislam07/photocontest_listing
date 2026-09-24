@@ -349,6 +349,36 @@ return [
         ],
         ['header' => 'CONTENT & SETTINGS'],
         [
+            'text' => 'Categories',
+            'route' => 'admin.categories.index',
+            'icon' => 'fas fa-fw fa-tags',
+            'can' => 'Manage content',
+        ],
+        [
+            'text' => 'Countries',
+            'route' => 'admin.countries.index',
+            'icon' => 'fas fa-fw fa-flag',
+            'can' => 'Manage content',
+        ],
+        [
+            'text' => 'Menus',
+            'route' => 'admin.menus.index',
+            'icon' => 'fas fa-fw fa-bars',
+            'can' => 'Manage content',
+        ],
+        [
+            'text' => 'Blog Posts',
+            'route' => 'admin.blog-posts.index',
+            'icon' => 'fas fa-fw fa-newspaper',
+            'can' => 'Manage content',
+        ],
+        [
+            'text' => 'Pages',
+            'route' => 'admin.pages.index',
+            'icon' => 'fas fa-fw fa-file-alt',
+            'can' => 'Manage content',
+        ],
+        [
             'text' => 'Settings',
             'route' => 'admin.settings.edit',
             'icon' => 'fas fa-fw fa-cogs',

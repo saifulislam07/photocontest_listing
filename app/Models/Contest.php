@@ -2,13 +2,13 @@
 
 namespace App\Models;
 
+use App\Support\ApiCache;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use Illuminate\Support\Facades\Cache;
 
 class Contest extends Model
 {
@@ -28,9 +28,12 @@ class Contest extends Model
 
     protected static function booted(): void
     {
-        // The home payload is cached; a contest being published, featured or
-        // taken down should show there straight away, not in five minutes.
-        $forget = fn () => Cache::forget('api:v1:home');
+        // The home payload and the facet counts are cached; a contest being
+        // published, featured or taken down should show straight away.
+        $forget = function () {
+            ApiCache::forgetHome();
+            ApiCache::forgetFilters();
+        };
 
         static::saved($forget);
         static::deleted($forget);

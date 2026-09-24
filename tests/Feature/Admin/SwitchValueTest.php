@@ -19,6 +19,11 @@ class SwitchValueTest extends AdminTestCase
             route('admin.contest-sites.create'),
             route('admin.subscription-packages.create'),
             route('admin.settings.edit'),
+            route('admin.categories.create'),
+            route('admin.countries.create'),
+            route('admin.menus.create'),
+            route('admin.blog-posts.create'),
+            route('admin.pages.create'),
         ] as $url) {
             $html = $this->get($url)->assertOk()->getContent();
 
