@@ -68,13 +68,23 @@ class BlogPostController extends Controller
 
     public function destroy(BlogPost $blog_post)
     {
-        if ($blog_post->featured_image_path) {
-            Storage::disk('public')->delete($blog_post->featured_image_path);
-        }
-
         $blog_post->delete();
 
         return back()->with('status', 'Post deleted.');
+    }
+
+    public function bulkDestroy(Request $request)
+    {
+        $data = $request->validate([
+            'ids' => ['required', 'array', 'min:1'],
+            'ids.*' => ['integer', 'exists:blog_posts,id'],
+        ]);
+
+        // Model by model: each deletion removes its image and clears the caches.
+        $posts = BlogPost::whereIn('id', $data['ids'])->get();
+        $posts->each->delete();
+
+        return back()->with('status', $posts->count().' posts deleted.');
     }
 
     private function payload(BlogPostRequest $request, BlogPost $post): array

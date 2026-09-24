@@ -41,9 +41,19 @@
 
     <div class="card">
         <div class="card-body table-responsive">
+            <form id="bulk-delete-blog-posts" method="post" action="{{ route('admin.blog-posts.bulk-destroy') }}" data-bulk-delete-form>
+                @csrf
+                @method('delete')
+            </form>
+            <div class="admin-bulk-actions">
+                <button class="btn btn-outline-danger" type="submit" form="bulk-delete-blog-posts">Delete selected</button>
+            </div>
             <table class="table table-striped table-hover">
                 <thead>
                     <tr>
+                        <th class="admin-row-check">
+                            <input type="checkbox" data-check-all="blog-posts" aria-label="Select all posts">
+                        </th>
                         <th style="width: 72px;"></th>
                         <th>Title</th>
                         <th>Status</th>
@@ -54,6 +64,9 @@
                 <tbody>
                     @forelse ($posts as $post)
                         <tr>
+                            <td>
+                                <input type="checkbox" name="ids[]" value="{{ $post->id }}" form="bulk-delete-blog-posts" data-check-group="blog-posts" aria-label="Select {{ $post->title }}">
+                            </td>
                             <td>
                                 @if ($post->featured_image_path)
                                     <img src="{{ asset('storage/'.$post->featured_image_path) }}" alt="" class="rounded" style="width: 56px; height: 56px; object-fit: cover;">
@@ -82,7 +95,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td class="text-center text-muted py-4" colspan="5">No posts yet.</td>
+                            <td class="text-center text-muted py-4" colspan="6">No posts yet.</td>
                         </tr>
                     @endforelse
                 </tbody>

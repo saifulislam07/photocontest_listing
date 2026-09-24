@@ -53,6 +53,20 @@ class CountryController extends Controller
         return back()->with('status', 'Country deleted.');
     }
 
+    public function bulkDestroy(Request $request)
+    {
+        $data = $request->validate([
+            'ids' => ['required', 'array', 'min:1'],
+            'ids.*' => ['integer', 'exists:countries,id'],
+        ]);
+
+        // Model by model, so each deletion clears the API and website caches.
+        $countries = Country::whereIn('id', $data['ids'])->get();
+        $countries->each->delete();
+
+        return back()->with('status', $countries->count().' countries deleted. Their contests are now “Global”.');
+    }
+
     private function payload(CountryRequest $request): array
     {
         return [...$request->safe()->except('is_active'), 'is_active' => $request->boolean('is_active')];

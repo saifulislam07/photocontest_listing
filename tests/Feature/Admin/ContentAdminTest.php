@@ -132,6 +132,61 @@ class ContentAdminTest extends AdminTestCase
         $this->assertModelExists($category);
     }
 
+    public function test_countries_can_be_deleted_in_bulk_and_their_contests_survive(): void
+    {
+        $this->actingAsAdmin();
+        [$first, $second, $kept] = Country::factory()->count(3)->create();
+        $contest = Contest::factory()->published()->create(['country_id' => $first->id]);
+
+        $this->delete(route('admin.countries.bulk-destroy'), ['ids' => [$first->id, $second->id]])
+            ->assertSessionHas('status', '2 countries deleted. Their contests are now “Global”.');
+
+        $this->assertModelMissing($first);
+        $this->assertModelMissing($second);
+        $this->assertModelExists($kept);
+        $this->assertNull($contest->refresh()->country_id);
+    }
+
+    public function test_blog_posts_can_be_deleted_in_bulk_along_with_their_images(): void
+    {
+        Storage::fake('public');
+        $this->actingAsAdmin();
+        $image = UploadedFile::fake()->image('cover.jpg', 900, 1200)->store('blog', 'public');
+        $withImage = BlogPost::factory()->create(['featured_image_path' => $image]);
+        $plain = BlogPost::factory()->create();
+        $kept = BlogPost::factory()->create();
+
+        $this->delete(route('admin.blog-posts.bulk-destroy'), ['ids' => [$withImage->id, $plain->id]])
+            ->assertSessionHas('status', '2 posts deleted.');
+
+        $this->assertModelMissing($withImage);
+        $this->assertModelMissing($plain);
+        $this->assertModelExists($kept);
+        Storage::disk('public')->assertMissing($image);
+    }
+
+    public function test_deleting_one_blog_post_also_removes_its_image(): void
+    {
+        Storage::fake('public');
+        $this->actingAsAdmin();
+        $image = UploadedFile::fake()->image('cover.jpg', 900, 1200)->store('blog', 'public');
+        $post = BlogPost::factory()->create(['featured_image_path' => $image]);
+
+        $this->delete(route('admin.blog-posts.destroy', $post))->assertRedirect();
+
+        Storage::disk('public')->assertMissing($image);
+    }
+
+    public function test_country_and_blog_lists_offer_bulk_delete(): void
+    {
+        $this->actingAsAdmin();
+        Country::factory()->create();
+        BlogPost::factory()->create();
+
+        $this->get(route('admin.countries.index'))->assertSee('data-check-all="countries"', false);
+        $this->get(route('admin.blog-posts.index'))->assertSee('data-check-all="blog-posts"', false);
+    }
+
     public function test_country_iso_codes_are_normalised(): void
     {
         $this->actingAsAdmin();

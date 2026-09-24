@@ -34,9 +34,19 @@
 
     <div class="card">
         <div class="card-body table-responsive">
+            <form id="bulk-delete-countries" method="post" action="{{ route('admin.countries.bulk-destroy') }}" data-bulk-delete-form>
+                @csrf
+                @method('delete')
+            </form>
+            <div class="admin-bulk-actions">
+                <button class="btn btn-outline-danger" type="submit" form="bulk-delete-countries">Delete selected</button>
+            </div>
             <table class="table table-striped table-hover">
                 <thead>
                     <tr>
+                        <th class="admin-row-check">
+                            <input type="checkbox" data-check-all="countries" aria-label="Select all countries">
+                        </th>
                         <th>Name</th>
                         <th>Slug</th>
                         <th>Contests</th>
@@ -47,6 +57,9 @@
                 <tbody>
                     @forelse ($countries as $country)
                         <tr>
+                            <td>
+                                <input type="checkbox" name="ids[]" value="{{ $country->id }}" form="bulk-delete-countries" data-check-group="countries" aria-label="Select {{ $country->name }}">
+                            </td>
                             <td>
                                 <strong>{{ $country->name }}</strong>
                                 @if ($country->iso_code)
@@ -73,7 +86,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td class="text-center text-muted py-4" colspan="5">No countries yet.</td>
+                            <td class="text-center text-muted py-4" colspan="6">No countries yet.</td>
                         </tr>
                     @endforelse
                 </tbody>

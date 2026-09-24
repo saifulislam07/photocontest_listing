@@ -6,6 +6,7 @@ use App\Support\ApiCache;
 use App\Support\WebCache;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Storage;
 
 class BlogPost extends Model
 {
@@ -30,6 +31,12 @@ class BlogPost extends Model
         };
 
         static::saved($flush);
-        static::deleted($flush);
+        static::deleted(function (self $post) use ($flush) {
+            $flush($post);
+
+            if ($post->featured_image_path) {
+                Storage::disk('public')->delete($post->featured_image_path);
+            }
+        });
     }
 }

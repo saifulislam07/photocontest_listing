@@ -89,6 +89,7 @@ Route::prefix('admin')
         Route::middleware('can:Manage content')->group(function () {
             Route::delete('categories/bulk-delete', [AdminCategoryController::class, 'bulkDestroy'])->name('categories.bulk-destroy');
             Route::resource('categories', AdminCategoryController::class)->except('show');
+            Route::delete('countries/bulk-delete', [AdminCountryController::class, 'bulkDestroy'])->name('countries.bulk-destroy');
             Route::resource('countries', AdminCountryController::class)->except('show');
             Route::resource('menus', AdminMenuController::class)->except('show');
             Route::scopeBindings()->group(function () {
@@ -96,6 +97,7 @@ Route::prefix('admin')
                 Route::put('menus/{menu}/items/{item}', [AdminMenuController::class, 'updateItem'])->name('menus.items.update');
                 Route::delete('menus/{menu}/items/{item}', [AdminMenuController::class, 'destroyItem'])->name('menus.items.destroy');
             });
+            Route::delete('blog-posts/bulk-delete', [AdminBlogPostController::class, 'bulkDestroy'])->name('blog-posts.bulk-destroy');
             Route::resource('blog-posts', AdminBlogPostController::class)->except('show')->parameters([
                 'blog-posts' => 'blog_post',
             ]);
