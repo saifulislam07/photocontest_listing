@@ -45,7 +45,7 @@
                 <x-adminlte-input name="seo_title" label="SEO title" value="{{ old('seo_title', $post->seo_title) }}" />
                 <x-adminlte-textarea name="seo_description" label="SEO description" rows="2">{{ old('seo_description', $post->seo_description) }}</x-adminlte-textarea>
                 <x-adminlte-input name="published_at" type="date" label="Publish date" value="{{ old('published_at', $post->published_at?->format('Y-m-d')) }}" />
-                <x-adminlte-input-switch value="1" name="is_published" label="Published" :checked="(bool) old('is_published', $post->is_published)" />
+                <x-admin.switch name="is_published" label="Published" :checked="(bool) old('is_published', $post->is_published)" />
                 <button class="btn btn-primary">Save post</button>
             </div>
         </div>

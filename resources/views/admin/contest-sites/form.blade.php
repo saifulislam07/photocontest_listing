@@ -24,7 +24,7 @@
                 <x-adminlte-input name="category" label="Category" value="{{ old('category', $site->category) }}" placeholder="Awards, grants, open calls..." />
                 <x-adminlte-input name="last_reviewed_at" type="date" label="Last reviewed" value="{{ old('last_reviewed_at', $site->last_reviewed_at?->format('Y-m-d')) }}" />
                 <x-adminlte-textarea name="notes" label="Notes">{{ old('notes', $site->notes) }}</x-adminlte-textarea>
-                <x-adminlte-input-switch value="1" name="is_active" label="Active" :checked="old('is_active', $site->is_active ?? true)" />
+                <x-admin.switch name="is_active" label="Active" :checked="old('is_active', $site->is_active ?? true)" />
                 <button class="btn btn-primary">Save site</button>
             </div>
         </div>

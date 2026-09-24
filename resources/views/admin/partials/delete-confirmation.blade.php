@@ -4,8 +4,13 @@
     <script>
         document.addEventListener('DOMContentLoaded', function () {
             const confirmSubmit = function (form, options) {
+                // SweetAlert loads from a CDN. If it is blocked or down, fall
+                // back to the browser's own dialog rather than deleting
+                // without asking.
                 if (typeof Swal === 'undefined') {
-                    form.submit();
+                    if (window.confirm(options.title + '\n\n' + options.text)) {
+                        form.submit();
+                    }
                     return;
                 }
 

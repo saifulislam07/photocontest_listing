@@ -29,7 +29,7 @@
                         <option value="{{ $key }}">{{ $label }}</option>
                     @endforeach
                 </datalist>
-                <x-adminlte-input-switch value="1" name="is_active" label="Active" :checked="(bool) old('is_active', $menu->is_active)" />
+                <x-admin.switch name="is_active" label="Active" :checked="(bool) old('is_active', $menu->is_active)" />
                 <button class="btn btn-primary">{{ $menu->exists ? 'Save menu' : 'Create menu' }}</button>
             </div>
         </div>

@@ -21,9 +21,9 @@
             <x-adminlte-input name="duration_days" type="number" label="Duration days" value="{{ old('duration_days', $package->duration_days ?? 30) }}" />
             <x-adminlte-input name="daily_link_view_limit" type="number" label="Daily link limit" value="{{ old('daily_link_view_limit', $package->daily_link_view_limit) }}" />
             <x-adminlte-input name="monthly_link_view_limit" type="number" label="Monthly link limit" value="{{ old('monthly_link_view_limit', $package->monthly_link_view_limit) }}" />
-            <x-adminlte-input-switch value="1" name="has_unlimited_access" label="Unlimited access" :checked="old('has_unlimited_access', $package->has_unlimited_access)" />
-            <x-adminlte-input-switch value="1" name="is_featured" label="Featured" :checked="old('is_featured', $package->is_featured)" />
-            <x-adminlte-input-switch value="1" name="is_active" label="Active" :checked="old('is_active', $package->is_active ?? true)" />
+            <x-admin.switch name="has_unlimited_access" label="Unlimited access" :checked="old('has_unlimited_access', $package->has_unlimited_access)" />
+            <x-admin.switch name="is_featured" label="Featured" :checked="old('is_featured', $package->is_featured)" />
+            <x-admin.switch name="is_active" label="Active" :checked="old('is_active', $package->is_active ?? true)" />
             <button class="btn btn-primary">Save</button>
         </div></div>
     </form>

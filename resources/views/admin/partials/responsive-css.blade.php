@@ -19,6 +19,13 @@
         margin: 0;
     }
 
+    /* Side by side on wide screens; the table scrolls sideways on phones. */
+    @media (min-width: 992px) {
+        .admin-table-actions {
+            flex-wrap: nowrap;
+        }
+    }
+
     .admin-bulk-actions {
         display: flex;
         align-items: center;

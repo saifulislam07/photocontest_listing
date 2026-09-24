@@ -24,7 +24,7 @@
                 <x-adminlte-textarea name="content" label="Content (HTML allowed)" rows="16">{{ old('content', $page->content) }}</x-adminlte-textarea>
                 <x-adminlte-input name="seo_title" label="SEO title" value="{{ old('seo_title', $page->seo_title) }}" />
                 <x-adminlte-textarea name="seo_description" label="SEO description" rows="2">{{ old('seo_description', $page->seo_description) }}</x-adminlte-textarea>
-                <x-adminlte-input-switch value="1" name="is_published" label="Published" :checked="(bool) old('is_published', $page->is_published)" />
+                <x-admin.switch name="is_published" label="Published" :checked="(bool) old('is_published', $page->is_published)" />
                 <button class="btn btn-primary">Save page</button>
             </div>
         </div>

@@ -86,10 +86,10 @@
                             </td>
                             <td>{{ $contest->category?->name ?? 'Open call' }}</td>
                             <td><span class="badge badge-{{ $contest->status === 'published' ? 'success' : 'secondary' }}">{{ ucfirst($contest->status) }}</span></td>
-                            <td>{{ $contest->deadline?->format('Y-m-d') ?? 'Rolling' }}</td>
+                            <td class="text-nowrap">{{ $contest->deadline?->format('Y-m-d') ?? 'Rolling' }}</td>
                             <td class="text-right font-weight-bold">{{ number_format($contest->visits_count) }}</td>
                             <td class="text-right">{{ number_format($contest->link_views_count) }}</td>
-                            <td class="text-right">{{ $contest->entry_fee > 0 ? $contest->currency.' '.$contest->entry_fee : 'Free' }}</td>
+                            <td class="text-right text-nowrap">{{ $contest->entry_fee > 0 ? $contest->currency.' '.$contest->entry_fee : 'Free' }}</td>
                             <td class="text-right">
                                 <div class="admin-table-actions" role="group" aria-label="Contest actions">
                                     <a class="btn btn-outline-primary" href="{{ route('admin.contests.edit', $contest) }}">Edit</a>
