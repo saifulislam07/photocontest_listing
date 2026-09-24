@@ -8,6 +8,7 @@ use App\Models\Category;
 use App\Models\Contest;
 use App\Models\Country;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class ContestController extends Controller
@@ -61,9 +62,13 @@ class ContestController extends Controller
      */
     public function store(ContestRequest $request)
     {
-        $data = $request->validated();
+        $data = $this->attributes($request);
         $data['slug'] = Str::slug($data['title']);
         $data['published_at'] = ($data['status'] ?? null) === 'published' ? now() : null;
+
+        if ($request->hasFile('banner')) {
+            $data['banner_path'] = $request->file('banner')->store('contests', 'public');
+        }
 
         Contest::create($data);
 
@@ -96,9 +101,23 @@ class ContestController extends Controller
     public function update(ContestRequest $request, string $id)
     {
         $contest = Contest::findOrFail($id);
-        $data = $request->validated();
+        $data = $this->attributes($request);
         $data['published_at'] = ($data['status'] ?? null) === 'published' && ! $contest->published_at ? now() : $contest->published_at;
+
+        if ($request->hasFile('banner')) {
+            $data['banner_path'] = $request->file('banner')->store('contests', 'public');
+        } elseif ($request->boolean('remove_banner')) {
+            $data['banner_path'] = null;
+        }
+
+        $previousBanner = $contest->banner_path;
         $contest->update($data);
+
+        // Only after the row points at the new file, so a failed save never
+        // leaves the contest referencing an image that is gone.
+        if ($previousBanner && $previousBanner !== $contest->banner_path) {
+            Storage::disk('public')->delete($previousBanner);
+        }
 
         return redirect()->route('admin.contests.index')->with('status', 'Contest updated.');
     }
@@ -123,5 +142,11 @@ class ContestController extends Controller
         Contest::whereIn('id', $data['ids'])->delete();
 
         return back()->with('status', count($data['ids']).' contests deleted.');
+    }
+
+    /** Validated fields that map straight onto columns; the upload is handled separately. */
+    private function attributes(ContestRequest $request): array
+    {
+        return $request->safe()->except(['banner', 'remove_banner']);
     }
 }

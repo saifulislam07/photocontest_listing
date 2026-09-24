@@ -40,6 +40,10 @@ const nextConfig: NextConfig = {
 
   images: {
     remotePatterns: imageHosts(),
+    // Next 16 refuses to optimise images from private addresses (an SSRF
+    // guard), and in development the API is 127.0.0.1, so uploaded banners
+    // would 400. Production serves them from a public host and keeps the guard.
+    dangerouslyAllowLocalIP: process.env.NODE_ENV === "development",
     formats: ["image/avif", "image/webp"],
   },
 
