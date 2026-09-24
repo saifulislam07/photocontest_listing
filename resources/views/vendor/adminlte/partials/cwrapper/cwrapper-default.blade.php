@@ -27,6 +27,16 @@
     {{-- Main Content --}}
     <div class="content">
         <div class="{{ config('adminlte.classes_content') ?: $def_container_class }}">
+            {{-- Flash messages set by controllers after a save or delete. --}}
+            @foreach (['status' => 'success', 'error' => 'danger'] as $key => $type)
+                @if (session($key))
+                    <div class="alert alert-{{ $type }} alert-dismissible fade show" role="{{ $type === 'danger' ? 'alert' : 'status' }}">
+                        {{ session($key) }}
+                        <button type="button" class="close" data-dismiss="alert" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                    </div>
+                @endif
+            @endforeach
+
             @stack('content')
             @yield('content')
         </div>

@@ -7,9 +7,9 @@ use App\Http\Requests\ContestRequest;
 use App\Models\Category;
 use App\Models\Contest;
 use App\Models\Country;
+use App\Support\Slug;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
 
 class ContestController extends Controller
 {
@@ -63,7 +63,7 @@ class ContestController extends Controller
     public function store(ContestRequest $request)
     {
         $data = $this->attributes($request);
-        $data['slug'] = Str::slug($data['title']);
+        $data['slug'] = Slug::unique(Contest::class, $data['title'], 'contest');
         $data['published_at'] = ($data['status'] ?? null) === 'published' ? now() : null;
 
         if ($request->hasFile('banner')) {

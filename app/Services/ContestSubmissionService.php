@@ -3,8 +3,8 @@
 namespace App\Services;
 
 use App\Models\Contest;
+use App\Support\Slug;
 use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Str;
 
 /**
  * Public contest submissions (plan 3.2, 14).
@@ -36,7 +36,7 @@ class ContestSubmissionService
             'category_id' => $data['category_id'] ?? null,
             'country_id' => $data['country_id'] ?? null,
             'title' => $data['title'],
-            'slug' => $this->uniqueSlug($data['title']),
+            'slug' => Slug::unique(Contest::class, $data['title'], 'contest'),
             'organizer' => $data['organizer'],
             'entry_fee' => ($data['fee_type'] ?? 'free') === 'paid' ? ($data['entry_fee'] ?? 0) : 0,
             // Nullable rules mean validated() simply omits the key when the
@@ -71,18 +71,6 @@ class ContestSubmissionService
      * title ("Portrait Award 2026" runs every year), so collisions get a
      * numeric suffix rather than an exception.
      */
-    private function uniqueSlug(string $title): string
-    {
-        $base = Str::slug($title) ?: 'contest';
-        $slug = $base;
-        $suffix = 2;
-
-        while (Contest::withTrashed()->where('slug', $slug)->exists()) {
-            $slug = $base.'-'.$suffix++;
-        }
-
-        return $slug;
-    }
 
     /**
      * @param  array<string, mixed>  $data

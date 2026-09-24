@@ -20,4 +20,9 @@ class SubscriptionPackage extends Model
             'is_active' => 'boolean',
         ];
     }
+
+    public function subscriptions()
+    {
+        return $this->hasMany(UserSubscription::class);
+    }
 }
