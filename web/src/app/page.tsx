@@ -1,8 +1,8 @@
 import { ContestListing } from "@/components/contest/ContestListing";
 import { FreeContestsPanel, JournalStrip, TrustBanner } from "@/components/contest/ListingExtras";
 import { getEditorial, pickHero } from "@/lib/editorial";
-import { env } from "@/lib/env";
 import { getContestFilters } from "@/lib/queries";
+import { getSiteContent } from "@/lib/site-content";
 
 /**
  * Home — identical for every visitor and the highest-traffic page, so it is
@@ -15,7 +15,11 @@ import { getContestFilters } from "@/lib/queries";
 export const revalidate = 300;
 
 export default async function HomePage() {
-  const [editorial, filters] = await Promise.all([getEditorial(), getContestFilters()]);
+  const [editorial, filters, content] = await Promise.all([
+    getEditorial(),
+    getContestFilters(),
+    getSiteContent(),
+  ]);
 
   const total = filters ? filters.fee.free + filters.fee.paid : null;
   // With nothing closing soon, the newest listings stand in so the page is
@@ -25,7 +29,7 @@ export default async function HomePage() {
 
   return (
     <>
-      <h1 className="sr-only">{env.siteName} — every photography contest worth entering, in one place</h1>
+      <h1 className="sr-only">{content.site_name} — every photography contest worth entering, in one place</h1>
 
       <ContestListing
         hero={pickHero(editorial.featured, contests)}

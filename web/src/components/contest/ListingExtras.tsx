@@ -2,11 +2,13 @@ import Image from "next/image";
 import Link from "next/link";
 
 import { portraitFallback, squareFallback } from "@/lib/placeholder-images";
+import { getSiteContent } from "@/lib/site-content";
 import type { BlogPost, Contest, ContestFilters } from "@/lib/types";
 import { deadlineLabel, formatDate } from "@/lib/utils";
 
 /** "How we list" strip with the catalogue's real totals. */
-export function TrustBanner({ filters }: { filters: ContestFilters | null }) {
+export async function TrustBanner({ filters }: { filters: ContestFilters | null }) {
+  const content = await getSiteContent();
   const stats = filters
     ? [
         { value: filters.fee.free + filters.fee.paid, label: "open calls" },
@@ -27,11 +29,8 @@ export function TrustBanner({ filters }: { filters: ContestFilters | null }) {
           </svg>
         </span>
         <div>
-          <h2 className="font-headings text-lg font-bold">Every listing checked by an editor.</h2>
-          <p className="mt-0.5 text-sm text-muted-foreground">
-            Fees, deadlines and rules verified against the organiser&apos;s own page · Rights clauses
-            flagged · We never take a cut of your entry.
-          </p>
+          <h2 className="font-headings text-lg font-bold">{content.trust_title}</h2>
+          <p className="mt-0.5 text-sm text-muted-foreground">{content.trust_body}</p>
         </div>
       </div>
 
@@ -47,18 +46,20 @@ export function TrustBanner({ filters }: { filters: ContestFilters | null }) {
       ) : null}
 
       <Link
-        href="/pages/about-us"
+        href={content.trust_link_url}
         className="self-start rounded-sm border border-foreground px-5 py-2.5 text-sm font-medium whitespace-nowrap transition hover:bg-foreground hover:text-background lg:self-auto"
       >
-        How we list contests
+        {content.trust_link_label}
       </Link>
     </section>
   );
 }
 
 /** The design's "quick wins" panel, filled with free-to-enter contests. */
-export function FreeContestsPanel({ contests, total }: { contests: Contest[]; total: number | null }) {
+export async function FreeContestsPanel({ contests, total }: { contests: Contest[]; total: number | null }) {
   if (contests.length === 0) return null;
+
+  const content = await getSiteContent();
 
   return (
     <section
@@ -66,18 +67,16 @@ export function FreeContestsPanel({ contests, total }: { contests: Contest[]; to
       className="mt-10 flex flex-col gap-8 rounded-2xl bg-ink p-5 text-ink-foreground sm:p-8 lg:flex-row"
     >
       <div className="flex shrink-0 flex-col lg:w-70">
-        <p className="text-xs font-medium tracking-[0.24em] text-ink-foreground/60">FREE TO ENTER</p>
+        <p className="text-xs font-medium tracking-[0.24em] text-ink-foreground/60">{content.free_eyebrow}</p>
         <h2 id="free-title" className="mt-2 font-headings text-3xl leading-tight font-bold">
-          No fee, no catch. Enter in minutes.
+          {content.free_title}
         </h2>
-        <p className="mt-3 text-sm leading-relaxed text-ink-foreground/70">
-          Open calls that cost nothing to enter — a good warm-up before the big juried prizes.
-        </p>
+        <p className="mt-3 text-sm leading-relaxed text-ink-foreground/70">{content.free_body}</p>
         <Link
           href="/contests/free"
           className="mt-6 w-fit rounded-sm bg-ink-foreground px-5 py-3 text-sm font-medium text-ink transition hover:opacity-90"
         >
-          See all free contests
+          {content.free_button}
         </Link>
         {total ? (
           <p className="mt-auto flex items-center gap-2 pt-8 text-xs text-ink-foreground/60">
@@ -133,23 +132,23 @@ export function FreeContestsPanel({ contests, total }: { contests: Contest[]; to
 }
 
 /** The design's winners strip, filled with the latest journal posts. */
-export function JournalStrip({ posts }: { posts: BlogPost[] }) {
+export async function JournalStrip({ posts }: { posts: BlogPost[] }) {
   if (posts.length === 0) return null;
+
+  const content = await getSiteContent();
 
   return (
     <section aria-labelledby="journal-title" className="mt-12">
       <div className="mb-6 flex flex-wrap items-baseline justify-between gap-4">
         <div>
-          <p className="text-xs font-medium tracking-[0.24em] text-accent">FROM THE JOURNAL</p>
+          <p className="text-xs font-medium tracking-[0.24em] text-accent">{content.journal_eyebrow}</p>
           <h2 id="journal-title" className="mt-2 font-headings text-3xl leading-tight font-bold">
-            Advice, results and stories.
+            {content.journal_title}
           </h2>
-          <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-            How to pick a contest, read the rules and edit a winning set.
-          </p>
+          <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{content.journal_body}</p>
         </div>
         <Link href="/blog" className="text-sm font-medium whitespace-nowrap underline underline-offset-4">
-          Read the journal →
+          {content.journal_link} →
         </Link>
       </div>
 

@@ -172,6 +172,8 @@ export type AppConfig = {
     guest_can_view_links: boolean;
   };
   links: Record<string, string>;
+  /** Editable website copy; see lib/site-content.ts. */
+  content?: Partial<Record<string, string | null>>;
 };
 
 export type SitemapEntry = {

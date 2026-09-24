@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\SiteSetting;
 use App\Models\TrackingSetting;
 use App\Support\ApiResponse;
+use App\Support\SiteContent;
 
 class AppConfigController extends Controller
 {
@@ -26,6 +27,9 @@ class AppConfigController extends Controller
                 'guest_can_view_links' => filter_var(SiteSetting::cachedValue('guest_can_view_links', false), FILTER_VALIDATE_BOOLEAN),
             ],
             'tracking' => TrackingSetting::where('is_active', true)->latest()->first(),
+            // Editable website copy, defaults merged in, so clients never
+            // need their own fallbacks for a field an editor left blank.
+            'content' => SiteContent::all(),
             'links' => [
                 'terms' => url('/pages/terms-and-conditions'),
                 'privacy' => url('/pages/privacy-policy'),

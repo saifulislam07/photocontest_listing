@@ -1,7 +1,7 @@
 import Link from "next/link";
 
-import { env } from "@/lib/env";
 import { getContestFilters, getMenu } from "@/lib/queries";
+import { getSiteContent } from "@/lib/site-content";
 import type { MenuItem } from "@/lib/types";
 import { MastheadNav, SectionNav } from "./MastheadNav";
 import { UserMenu } from "./UserMenu";
@@ -22,7 +22,11 @@ export async function SiteHeader() {
   // Component opts the whole route out of static rendering, and the caching
   // strategy in plan 5.1 depends on these pages staying static. UserMenu
   // resolves the viewer on the client instead.
-  const [menu, filters] = await Promise.all([getMenu("header"), getContestFilters()]);
+  const [menu, filters, content] = await Promise.all([
+    getMenu("header"),
+    getContestFilters(),
+    getSiteContent(),
+  ]);
 
   const items = (menu?.items?.length ? menu.items : FALLBACK_ITEMS).map((item) => ({
     label: item.label,
@@ -32,14 +36,14 @@ export async function SiteHeader() {
 
   const openCalls = filters ? filters.fee.free + filters.fee.paid : null;
   const now = new Date();
-  const brand = env.siteName;
+  const brand = content.site_name;
 
   return (
     <header className="border-b border-border bg-background">
       <div className="mx-auto max-w-360 px-4 pt-4 sm:px-6 lg:px-10">
         <div className="flex items-center justify-between gap-4 text-xs tracking-wide text-muted-foreground">
           <p>
-            {SEASONS[now.getMonth()]} Awards Season — {now.getFullYear()}
+            {content.masthead_note ?? `${SEASONS[now.getMonth()]} Awards Season — ${now.getFullYear()}`}
           </p>
           {filters ? (
             <p className="hidden gap-6 sm:flex">
@@ -66,7 +70,7 @@ export async function SiteHeader() {
                 {brand}
               </span>
               <span className="block text-xs font-medium tracking-[0.32em] text-muted-foreground">
-                PHOTO PRIZES
+                {content.brand_tagline}
               </span>
             </span>
           </Link>
