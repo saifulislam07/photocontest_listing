@@ -143,7 +143,7 @@
                         <div class="admin-dashboard-list-item">
                             <div class="text-truncate">
                                 <strong>{{ $site->name }}</strong>
-                                <div class="small text-muted text-truncate" style="max-width: 260px;">{{ $site->url }}</div>
+                                <div class="small text-muted text-truncate">{{ $site->url }}</div>
                             </div>
                             <span class="badge badge-{{ $site->is_active ? 'success' : 'secondary' }}">{{ $site->is_active ? 'Active' : 'Paused' }}</span>
                         </div>

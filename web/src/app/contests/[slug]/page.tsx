@@ -96,8 +96,11 @@ export default async function ContestDetailPage({
         ) : null}
       </nav>
 
-      <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_320px]">
-        <article>
+      {/* Phones read top to bottom: title, then the facts and the submit
+          button, then the long brief, then Closing soon. Desktop keeps the
+          facts in the right-hand column beside the brief. */}
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px] lg:grid-rows-[auto_1fr] lg:gap-x-10 lg:gap-y-0">
+        <header className="lg:col-start-1 lg:row-start-1">
           {contest.banner_url ? (
             <div className="relative mb-8 aspect-[21/9] w-full overflow-hidden rounded-xl bg-slate-100 dark:bg-slate-800">
               <Image
@@ -120,7 +123,31 @@ export default async function ContestDetailPage({
               Organised by {contest.organizer}
             </p>
           ) : null}
+        </header>
 
+        {/* Not sticky: with the Closing soon list it is taller than the
+            screen, and a sticky column that tall cuts off its own bottom. */}
+        <aside className="space-y-5 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-start">
+          <dl className="rounded-xl border border-slate-200 bg-white p-5 text-sm dark:border-slate-800 dark:bg-slate-900">
+            <Fact label="Deadline" value={formatDate(contest.deadline)} />
+            <Fact label="Entry fee" value={formatMoney(contest.entry_fee, contest.currency)} />
+            {contest.prize ? <Fact label="Prize" value={contest.prize} /> : null}
+            {contest.category ? <Fact label="Category" value={contest.category.name} /> : null}
+            {contest.country ? <Fact label="Country" value={contest.country.name} /> : null}
+          </dl>
+
+          {/* Session and quota are resolved inside this client component, so
+              the page around it stays static and CDN-cacheable. */}
+          <UnlockLink slug={contest.slug} />
+
+          <SponsorSlot placement="contest_detail_sidebar" layout="stack" />
+
+          <div className="hidden lg:block">
+            <ClosingSoon excludeSlug={contest.slug} headingId="closing-soon-aside" />
+          </div>
+        </aside>
+
+        <article className="lg:col-start-1 lg:row-start-2">
           {contest.description ? (
             <Prose title="About this contest" body={contest.description} />
           ) : null}
@@ -146,25 +173,10 @@ export default async function ContestDetailPage({
           ) : null}
         </article>
 
-        {/* Not sticky: with the Closing soon list it is taller than the
-            screen, and a sticky column that tall cuts off its own bottom. */}
-        <aside className="space-y-5 lg:self-start">
-          <dl className="rounded-xl border border-slate-200 bg-white p-5 text-sm dark:border-slate-800 dark:bg-slate-900">
-            <Fact label="Deadline" value={formatDate(contest.deadline)} />
-            <Fact label="Entry fee" value={formatMoney(contest.entry_fee, contest.currency)} />
-            {contest.prize ? <Fact label="Prize" value={contest.prize} /> : null}
-            {contest.category ? <Fact label="Category" value={contest.category.name} /> : null}
-            {contest.country ? <Fact label="Country" value={contest.country.name} /> : null}
-          </dl>
-
-          {/* Session and quota are resolved inside this client component, so
-              the page around it stays static and CDN-cacheable. */}
-          <UnlockLink slug={contest.slug} />
-
-          <SponsorSlot placement="contest_detail_sidebar" layout="stack" />
-
-          <ClosingSoon excludeSlug={contest.slug} />
-        </aside>
+        {/* The same list after the brief on phones (one cached request). */}
+        <div className="lg:hidden">
+          <ClosingSoon excludeSlug={contest.slug} headingId="closing-soon-bottom" />
+        </div>
       </div>
     </div>
   );

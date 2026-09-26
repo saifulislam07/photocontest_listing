@@ -22,9 +22,12 @@ function longDate(value: string | null): string {
 export async function ClosingSoon({
   excludeSlug,
   limit = 10,
+  headingId = "closing-soon-heading",
 }: {
   excludeSlug?: string;
   limit?: number;
+  /** Unique per instance when a page renders the list twice. */
+  headingId?: string;
 }) {
   const { data } = await getClosingSoon(limit + 1);
   const contests = data.filter((contest) => contest.slug !== excludeSlug).slice(0, limit);
@@ -32,9 +35,9 @@ export async function ClosingSoon({
   if (contests.length === 0) return null;
 
   return (
-    <section aria-labelledby="closing-soon-heading" className="pt-3">
+    <section aria-labelledby={headingId} className="pt-3">
       <h2
-        id="closing-soon-heading"
+        id={headingId}
         className="text-lg font-bold uppercase tracking-wide text-slate-700 dark:text-slate-300"
       >
         Closing soon

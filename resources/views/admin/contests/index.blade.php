@@ -113,7 +113,7 @@
                                 @endif
                                 <div class="text-muted small">{{ $contest->organizer ?: 'Organizer not specified' }} / {{ $contest->country?->name ?? 'Global' }}</div>
                                 @if ($contest->import_notes)
-                                    <div class="admin-row-note"><i class="fas fa-exclamation-triangle mr-1"></i>Check before publishing: {{ $contest->import_notes }}</div>
+                                    <div class="admin-row-note" title="{{ $contest->import_notes }}"><i class="fas fa-exclamation-triangle mr-1"></i>Check before publishing: {{ $contest->import_notes }}</div>
                                 @endif
                             </td>
                             <td>{{ $contest->category?->name ?? 'Open call' }}</td>

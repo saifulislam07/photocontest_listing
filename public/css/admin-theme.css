@@ -760,3 +760,35 @@ a.badge-info:hover {
         transition: none;
     }
 }
+
+/* A flex row never shrinks its text below the text's own width, so a long
+   URL pushed the badge off small phones. Let the text side shrink and
+   truncate; keep the badge and figures whole. */
+/* The list is a grid, whose column also refuses to shrink below its content. */
+.admin-dashboard-list {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.admin-dashboard-list-item > :first-child {
+    min-width: 0;
+}
+
+.admin-dashboard-list-item > :not(:first-child) {
+    flex-shrink: 0;
+}
+
+/* On phones the title column is narrow, and a long import note made one row
+   a whole screen tall. Three lines there; the full note heads the edit page. */
+@media (max-width: 767.98px) {
+    .admin-row-note {
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 3;
+        display: -webkit-box;
+        overflow: hidden;
+        /* Spacing as a border, not padding: overflow clips at the padding
+           edge, so padding would let a fourth line peek through. */
+        border: solid transparent;
+        border-width: .3rem .55rem;
+        padding: 0;
+    }
+}
