@@ -97,6 +97,10 @@ Route::prefix('v1')
             Route::post('packages/{package:slug}/subscribe', [PackageController::class, 'subscribe'])->name('packages.subscribe');
             Route::get('subscriptions/active', [PackageController::class, 'active'])->name('subscriptions.active');
             Route::get('subscriptions/history', [PackageController::class, 'history'])->name('subscriptions.history');
+            Route::get('subscriptions/pending', [PackageController::class, 'pending'])->name('subscriptions.pending');
+            Route::post('subscriptions/{subscription}/payment', [PackageController::class, 'submitPayment'])
+                ->middleware('throttle:submissions')
+                ->name('subscriptions.payment');
 
             Route::get('link-view-status', [ContestController::class, 'accessStatus'])->name('link-view-status');
             Route::post('contests/{contest:slug}/unlock-link', [ContestController::class, 'unlockLink'])

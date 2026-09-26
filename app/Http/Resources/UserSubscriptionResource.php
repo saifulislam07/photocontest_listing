@@ -20,6 +20,17 @@ class UserSubscriptionResource extends JsonResource
             'starts_at' => $this->starts_at?->toIso8601String(),
             'ends_at' => $this->ends_at?->toIso8601String(),
             'package' => new SubscriptionPackageResource($this->whenLoaded('package')),
+            // The member's last payment claim, so the account page can show
+            // "waiting for review" or "rejected, try again" on a pending plan.
+            'payment' => $this->whenLoaded('latestPayment', fn () => $this->latestPayment ? [
+                'id' => $this->latestPayment->id,
+                'status' => $this->latestPayment->status,
+                'method' => $this->latestPayment->gateway,
+                'transaction_id' => $this->latestPayment->transaction_id,
+                'amount' => (float) $this->latestPayment->amount,
+                'currency' => $this->latestPayment->currency,
+                'submitted_at' => $this->latestPayment->created_at?->toIso8601String(),
+            ] : null),
         ];
     }
 }

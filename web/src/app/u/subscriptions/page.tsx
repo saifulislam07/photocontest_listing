@@ -1,12 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { PaymentForm } from "@/components/account/PaymentForm";
 import {
   getActiveSubscription,
   getLinkAccess,
+  getPendingSubscription,
   getSubscriptionHistory,
   requireToken,
 } from "@/lib/account";
+import { getSiteContent } from "@/lib/site-content";
 import type { UserSubscription } from "@/lib/types";
 import { cn, formatDate, formatMoney } from "@/lib/utils";
 
@@ -15,10 +18,12 @@ export const metadata: Metadata = { title: "Subscription" };
 export default async function SubscriptionsPage() {
   const token = await requireToken("/u/subscriptions");
 
-  const [active, history, access] = await Promise.all([
+  const [active, pending, history, access, content] = await Promise.all([
     getActiveSubscription(token),
+    getPendingSubscription(token),
     getSubscriptionHistory(token),
     getLinkAccess(token),
+    getSiteContent(),
   ]);
 
   return (
@@ -28,6 +33,10 @@ export default async function SubscriptionsPage() {
           Subscription
         </h1>
       </header>
+
+      {pending ? (
+        <PendingPlan subscription={pending} instructions={content.payment_instructions} />
+      ) : null}
 
       {active ? (
         <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-6 dark:border-emerald-900 dark:bg-emerald-950">
@@ -128,6 +137,60 @@ export default async function SubscriptionsPage() {
           </div>
         )}
       </section>
+    </div>
+  );
+}
+
+function PendingPlan({
+  subscription,
+  instructions,
+}: {
+  subscription: UserSubscription;
+  instructions: string;
+}) {
+  const plan = subscription.package;
+  const payment = subscription.payment;
+
+  return (
+    <div className="rounded-xl border border-amber-200 bg-amber-50 p-6 dark:border-amber-900 dark:bg-amber-950">
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <p className="text-sm text-amber-900 dark:text-amber-200">Waiting for payment</p>
+          <p className="mt-1 text-xl font-semibold text-slate-900 dark:text-slate-50">
+            {plan?.name ?? "Subscription"}
+          </p>
+        </div>
+        {plan ? (
+          <p className="text-right text-sm">
+            <span className="block text-slate-600 dark:text-slate-400">Amount to pay</span>
+            <span className="font-medium text-slate-900 dark:text-slate-50">
+              {formatMoney(plan.price, plan.currency)}
+            </span>
+          </p>
+        ) : null}
+      </div>
+
+      {payment?.status === "pending" ? (
+        <p className="mt-4 border-t border-amber-200 pt-4 text-sm text-slate-700 dark:border-amber-900 dark:text-slate-300">
+          We received your payment reference{" "}
+          <span className="font-mono font-medium">{payment.transaction_id}</span>
+          {payment.submitted_at ? ` on ${formatDate(payment.submitted_at)}` : ""}. Your plan
+          starts as soon as an admin verifies it.
+        </p>
+      ) : (
+        <div className="mt-4 border-t border-amber-200 pt-4 dark:border-amber-900">
+          {payment?.status === "rejected" ? (
+            <p role="alert" className="mb-3 text-sm text-rose-700 dark:text-rose-300">
+              Your last payment ({payment.transaction_id}) could not be verified. Please check
+              the transaction ID and submit it again.
+            </p>
+          ) : null}
+          <p className="whitespace-pre-line text-sm text-slate-700 dark:text-slate-300">
+            {instructions}
+          </p>
+          <PaymentForm subscriptionId={subscription.id} />
+        </div>
+      )}
     </div>
   );
 }

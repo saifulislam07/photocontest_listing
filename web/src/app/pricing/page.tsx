@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-
+import { ChoosePlanButton } from "@/components/pricing/ChoosePlanButton";
 import { getPackages } from "@/lib/queries";
 import { cn, formatMoney } from "@/lib/utils";
 
@@ -68,17 +67,16 @@ export default async function PricingPage() {
               <li>Access on web and mobile</li>
             </ul>
 
-            <Link
-              href={`/register?plan=${plan.slug}`}
+            <ChoosePlanButton
+              slug={plan.slug}
+              name={plan.name}
               className={cn(
                 "mt-6 rounded-md px-4 py-2.5 text-center text-sm font-medium transition",
                 plan.is_featured
                   ? "bg-sky-600 text-white hover:bg-sky-700"
                   : "border border-slate-300 text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800",
               )}
-            >
-              Choose {plan.name}
-            </Link>
+            />
           </div>
         ))}
       </div>

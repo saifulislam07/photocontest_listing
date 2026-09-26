@@ -155,6 +155,18 @@ export type UserSubscription = {
   starts_at: string | null;
   ends_at: string | null;
   package: SubscriptionPackage | null;
+  /** The member's last payment claim for this plan, if any. */
+  payment?: SubscriptionPayment | null;
+};
+
+export type SubscriptionPayment = {
+  id: number;
+  status: "pending" | "approved" | "rejected" | "refunded";
+  method: string;
+  transaction_id: string | null;
+  amount: number;
+  currency: string;
+  submitted_at: string | null;
 };
 
 export type User = {

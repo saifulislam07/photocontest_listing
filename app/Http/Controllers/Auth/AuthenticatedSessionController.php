@@ -18,7 +18,6 @@ class AuthenticatedSessionController extends Controller
     public function create(): View
     {
         return view('auth.login', [
-            'mode' => 'user',
             'title' => 'User login',
             'subtitle' => 'Sign in to save contests, track viewed links, and manage your subscription.',
             'action' => route('login'),
@@ -27,12 +26,8 @@ class AuthenticatedSessionController extends Controller
 
     public function createAdmin(): View
     {
-        return view('auth.login', [
-            'mode' => 'admin',
-            'title' => 'Admin login',
-            'subtitle' => 'Restricted dashboard access for platform staff.',
-            'action' => route('admin.login.store'),
-        ]);
+        // Its own page in the admin panel's theme, not the public layout.
+        return view('auth.admin-login');
     }
 
     /**

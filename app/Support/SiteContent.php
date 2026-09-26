@@ -56,6 +56,9 @@ class SiteContent
                 'tip_text' => ['Tip card quote', 'Read the rules and the rights clause before you pay a fee. A good contest never takes ownership of your images.', 3],
                 'tip_author' => ['Tip card author (blank shows “The {site name} editors”)', null],
             ],
+            'Payments' => [
+                'payment_instructions' => ['How to pay (shown after a member picks a plan)', 'Send the plan price by bKash, Nagad or bank transfer, then enter the method and transaction ID below. Your plan starts as soon as an admin verifies the payment.', 4],
+            ],
         ];
     }
 
@@ -108,6 +111,7 @@ class SiteContent
             ->mapWithKeys(fn ($default, string $field) => ["content.{$field}" => match ($field) {
                 'trust_link_url' => ['nullable', 'string', 'max:255', 'regex:/^(\/|https?:\/\/)/i'],
                 'trust_body', 'free_body', 'tip_text' => ['nullable', 'string', 'max:500'],
+                'payment_instructions' => ['nullable', 'string', 'max:1000'],
                 default => ['nullable', 'string', 'max:120'],
             }])
             ->all();

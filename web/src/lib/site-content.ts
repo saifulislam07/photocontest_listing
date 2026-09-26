@@ -31,6 +31,7 @@ export type SiteContent = {
   tip_text: string;
   /** Null: "The {site name} editors". */
   tip_author: string | null;
+  payment_instructions: string;
 };
 
 const DEFAULTS: SiteContent = {
@@ -57,6 +58,8 @@ const DEFAULTS: SiteContent = {
   tip_text:
     "Read the rules and the rights clause before you pay a fee. A good contest never takes ownership of your images.",
   tip_author: null,
+  payment_instructions:
+    "Send the plan price by bKash, Nagad or bank transfer, then enter the method and transaction ID below. Your plan starts as soon as an admin verifies the payment.",
 };
 
 /**

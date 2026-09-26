@@ -3,22 +3,17 @@
 @section('title', $title.' | '.config('app.name'))
 
 @section('content')
-    <section class="auth-page {{ ($mode ?? 'user') === 'admin' ? 'admin-auth-page' : '' }}">
+    {{-- Member login. The staff entrance (/backdoor) has its own page: auth/admin-login. --}}
+    <section class="auth-page">
         <div class="container auth-layout">
             <div class="auth-copy">
-                <p class="eyebrow">{{ ($mode ?? 'user') === 'admin' ? 'Backdoor access' : 'Member access' }}</p>
+                <p class="eyebrow">Member access</p>
                 <h1>{{ $title }}</h1>
                 <p>{{ $subtitle }}</p>
                 <div class="auth-points">
-                    @if (($mode ?? 'user') === 'admin')
-                        <span>AdminLTE dashboard</span>
-                        <span>Role protected access</span>
-                        <span>Contest review workflow</span>
-                    @else
-                        <span>Save favorite contests</span>
-                        <span>Track viewed submission links</span>
-                        <span>Manage subscription access</span>
-                    @endif
+                    <span>Save favorite contests</span>
+                    <span>Track viewed submission links</span>
+                    <span>Manage subscription access</span>
                 </div>
             </div>
 
@@ -53,9 +48,7 @@
 
                     <button class="button auth-submit" type="submit">Log in</button>
 
-                    @if (($mode ?? 'user') !== 'admin')
-                        <p class="auth-switch">New here? <a href="{{ route('register') }}">Create an account</a></p>
-                    @endif
+                    <p class="auth-switch">New here? <a href="{{ route('register') }}">Create an account</a></p>
                 </form>
             </div>
         </div>

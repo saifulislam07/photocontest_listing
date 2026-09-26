@@ -23,6 +23,7 @@ class AdminPermissionsTest extends AdminTestCase
         'admin.email-marketing.index' => 'Manage email marketing',
         'admin.advertisements.index' => 'Manage advertisements',
         'admin.subscription-packages.index' => 'Manage subscriptions',
+        'admin.payments.index' => 'Manage payments',
         'admin.categories.index' => 'Manage content',
         'admin.settings.edit' => 'Manage settings',
     ];

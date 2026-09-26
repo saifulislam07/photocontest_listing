@@ -11,6 +11,7 @@ use App\Http\Controllers\Admin\EmailMarketingController;
 use App\Http\Controllers\Admin\MemberController;
 use App\Http\Controllers\Admin\MenuController as AdminMenuController;
 use App\Http\Controllers\Admin\PageController as AdminPageController;
+use App\Http\Controllers\Admin\PaymentController as AdminPaymentController;
 use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Admin\SubscriptionPackageController as AdminSubscriptionPackageController;
 use App\Http\Controllers\Frontend\BlogController;
@@ -88,6 +89,11 @@ Route::prefix('admin')
         Route::middleware('can:Manage subscriptions')->group(function () {
             Route::delete('subscription-packages/bulk-delete', [AdminSubscriptionPackageController::class, 'bulkDestroy'])->name('subscription-packages.bulk-destroy');
             Route::resource('subscription-packages', AdminSubscriptionPackageController::class);
+        });
+        Route::middleware('can:Manage payments')->group(function () {
+            Route::get('payments', [AdminPaymentController::class, 'index'])->name('payments.index');
+            Route::post('payments/{payment}/approve', [AdminPaymentController::class, 'approve'])->name('payments.approve');
+            Route::post('payments/{payment}/reject', [AdminPaymentController::class, 'reject'])->name('payments.reject');
         });
         Route::middleware('can:Manage content')->group(function () {
             Route::delete('categories/bulk-delete', [AdminCategoryController::class, 'bulkDestroy'])->name('categories.bulk-destroy');

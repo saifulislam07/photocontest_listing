@@ -354,6 +354,12 @@ return [
             'icon' => 'fas fa-fw fa-credit-card',
             'can' => 'Manage subscriptions',
         ],
+        [
+            'text' => 'Payments',
+            'route' => 'admin.payments.index',
+            'icon' => 'fas fa-fw fa-money-check-alt',
+            'can' => 'Manage payments',
+        ],
         ['header' => 'CONTENT & SETTINGS'],
         [
             'text' => 'Categories',

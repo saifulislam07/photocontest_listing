@@ -58,6 +58,11 @@ export async function getActiveSubscription(token: string) {
   return apiDataOrNull<UserSubscription>("/subscriptions/active", { token });
 }
 
+/** A plan the member picked that is still waiting for payment. */
+export async function getPendingSubscription(token: string) {
+  return apiDataOrNull<UserSubscription>("/subscriptions/pending", { token });
+}
+
 export async function getSubscriptionHistory(token: string) {
   try {
     return await apiFetch<UserSubscription[]>("/subscriptions/history", { token });
