@@ -18,9 +18,8 @@ export default async function ProfilePage() {
   return (
     <div className="space-y-8">
       <header>
-        <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">
-          Profile
-        </h1>
+        <h1 className="font-headings text-3xl font-bold tracking-tight text-foreground">Profile</h1>
+        <p className="mt-1 text-sm text-muted-foreground">Your details, password and account.</p>
       </header>
 
       <ProfileForms user={user} />

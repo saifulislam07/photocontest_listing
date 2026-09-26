@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 
-type FieldErrors = Record<string, string[]>;
+import { AuthHeading } from "./AuthHeading";
+import { FormAlert, SubmitButton, TextField, type FieldErrors } from "./ui";
 
 /**
  * The second half of the reset flow.
@@ -46,8 +47,6 @@ export function ResetPasswordForm({ token }: { token: string }) {
 
       if (response.ok) {
         setDone(true);
-        // Every token was revoked server-side, so the only way on is a fresh
-        // login.
         setTimeout(() => router.push("/login"), 2000);
 
         return;
@@ -69,13 +68,11 @@ export function ResetPasswordForm({ token }: { token: string }) {
   if (done) {
     return (
       <div>
-        <h1 className="text-2xl font-semibold text-slate-900 dark:text-slate-50">
-          Password updated
-        </h1>
-        <p className="mt-3 text-slate-600 dark:text-slate-400">
-          You have been signed out everywhere. Taking you to the login page…
-        </p>
-        <Link href="/login" className="mt-6 inline-block text-sm underline underline-offset-4">
+        <AuthHeading eyebrow="Password reset" title="Password updated" />
+        <div className="mt-6">
+          <FormAlert tone="success">You have been signed out everywhere. Taking you to the login page…</FormAlert>
+        </div>
+        <Link href="/login" className="mt-7 inline-block text-sm font-medium underline underline-offset-4">
           Log in now
         </Link>
       </div>
@@ -84,27 +81,22 @@ export function ResetPasswordForm({ token }: { token: string }) {
 
   return (
     <div>
-      <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">
-        Choose a new password
-      </h1>
-      <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
+      <AuthHeading eyebrow="Password reset" title="Choose a new password">
         Reset links expire, so if this one has, request a fresh one.
-      </p>
+      </AuthHeading>
 
-      <form method="post" onSubmit={submit} className="mt-8 space-y-4" noValidate>
+      <form method="post" onSubmit={submit} className="mt-7 space-y-5" noValidate>
         {formError ? (
-          <div
-            role="alert"
-            className="rounded-md bg-rose-50 px-3 py-2 text-sm text-rose-700 dark:bg-rose-950 dark:text-rose-200"
-          >
+          <FormAlert tone="error">
             <p>{formError}</p>
-            <Link href="/forgot-password" className="mt-1 inline-block underline underline-offset-4">
+            <Link href="/forgot-password" className="font-medium underline underline-offset-4">
               Request a new link
             </Link>
-          </div>
+          </FormAlert>
         ) : null}
 
-        <Field
+        <TextField
+          idPrefix="reset"
           label="Email"
           name="email"
           type="email"
@@ -112,15 +104,18 @@ export function ResetPasswordForm({ token }: { token: string }) {
           readOnly={Boolean(email)}
           errors={errors.email}
         />
-        <Field
+        <TextField
+          idPrefix="reset"
           label="New password"
           name="password"
           type="password"
           autoComplete="new-password"
           errors={errors.password}
+          hint="At least 8 characters."
           required
         />
-        <Field
+        <TextField
+          idPrefix="reset"
           label="Confirm new password"
           name="password_confirmation"
           type="password"
@@ -129,68 +124,10 @@ export function ResetPasswordForm({ token }: { token: string }) {
           required
         />
 
-        <button
-          type="submit"
-          disabled={busy}
-          className="w-full rounded-md bg-slate-900 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-slate-700 disabled:opacity-60 dark:bg-sky-500 dark:hover:bg-sky-400"
-        >
-          {busy ? "Saving…" : "Reset password"}
-        </button>
+        <SubmitButton busy={busy} busyLabel="Saving…" full>
+          Reset password
+        </SubmitButton>
       </form>
-    </div>
-  );
-}
-
-function Field({
-  label,
-  name,
-  type = "text",
-  defaultValue,
-  readOnly,
-  autoComplete,
-  errors,
-  required,
-}: {
-  label: string;
-  name: string;
-  type?: string;
-  defaultValue?: string;
-  readOnly?: boolean;
-  autoComplete?: string;
-  errors?: string[];
-  required?: boolean;
-}) {
-  const id = `reset-${name}`;
-  const hasError = Boolean(errors?.length);
-
-  return (
-    <div>
-      <label htmlFor={id} className="block text-sm font-medium text-slate-700 dark:text-slate-300">
-        {label}
-      </label>
-      <input
-        id={id}
-        name={name}
-        type={type}
-        defaultValue={defaultValue}
-        readOnly={readOnly}
-        required={required}
-        autoComplete={autoComplete}
-        aria-invalid={hasError}
-        aria-describedby={hasError ? `${id}-error` : undefined}
-        className={`mt-1 w-full rounded-md border px-3 py-2 text-sm outline-none focus:ring-2 dark:bg-slate-950 ${
-          readOnly ? "bg-slate-50 text-slate-500 dark:bg-slate-900" : ""
-        } ${
-          hasError
-            ? "border-rose-400 focus:border-rose-500 focus:ring-rose-200 dark:focus:ring-rose-900"
-            : "border-slate-300 focus:border-sky-500 focus:ring-sky-200 dark:border-slate-700 dark:focus:ring-sky-900"
-        }`}
-      />
-      {hasError ? (
-        <p id={`${id}-error`} className="mt-1 text-sm text-rose-600 dark:text-rose-400">
-          {errors![0]}
-        </p>
-      ) : null}
     </div>
   );
 }

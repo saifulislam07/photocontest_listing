@@ -3,9 +3,8 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
+import { FormAlert, SubmitButton, TextField, buttonClass, type FieldErrors } from "@/components/forms/ui";
 import type { User } from "@/lib/types";
-
-type FieldErrors = Record<string, string[]>;
 
 type Status = { kind: "idle" | "saving" } | { kind: "saved" } | { kind: "error"; message: string };
 
@@ -67,25 +66,29 @@ function ProfileDetailsForm({ user }: { user: User }) {
 
   return (
     <Card title="Profile" description="Your name and sign-in address.">
-      <form method="post" onSubmit={submit} className="space-y-4" noValidate>
+      <form method="post" onSubmit={submit} className="max-w-md space-y-5" noValidate>
         <Banner status={status} savedMessage="Profile saved." />
 
-        <Field label="Name" name="name" defaultValue={user.name} errors={errors.name} required />
-        <Field
+        <TextField idPrefix="account" label="Name" name="name" defaultValue={user.name} autoComplete="name" errors={errors.name} required />
+        <TextField
+          idPrefix="account"
           label="Email"
           name="email"
           type="email"
           defaultValue={user.email}
+          autoComplete="email"
           errors={errors.email}
           required
           hint={
-            user.email_verified_at
-              ? undefined
-              : "This address is not verified yet."
+            user.email_verified_at ? undefined : (
+              <span className="text-gold">This address is not verified yet.</span>
+            )
           }
         />
 
-        <SubmitButton busy={status.kind === "saving"}>Save changes</SubmitButton>
+        <SubmitButton busy={status.kind === "saving"} busyLabel="Saving…">
+          Save changes
+        </SubmitButton>
       </form>
     </Card>
   );
@@ -135,10 +138,11 @@ function PasswordForm() {
 
   return (
     <Card title="Password" description="Use a password you don't use anywhere else.">
-      <form method="post" onSubmit={submit} className="space-y-4" noValidate>
+      <form method="post" onSubmit={submit} className="max-w-md space-y-5" noValidate>
         <Banner status={status} savedMessage="Password updated." />
 
-        <Field
+        <TextField
+          idPrefix="account"
           label="Current password"
           name="current_password"
           type="password"
@@ -146,15 +150,18 @@ function PasswordForm() {
           errors={errors.current_password}
           required
         />
-        <Field
+        <TextField
+          idPrefix="account"
           label="New password"
           name="password"
           type="password"
           autoComplete="new-password"
           errors={errors.password}
+          hint="At least 8 characters."
           required
         />
-        <Field
+        <TextField
+          idPrefix="account"
           label="Confirm new password"
           name="password_confirmation"
           type="password"
@@ -163,7 +170,9 @@ function PasswordForm() {
           required
         />
 
-        <SubmitButton busy={status.kind === "saving"}>Update password</SubmitButton>
+        <SubmitButton busy={status.kind === "saving"} busyLabel="Saving…">
+          Update password
+        </SubmitButton>
       </form>
     </Card>
   );
@@ -215,20 +224,17 @@ function DeleteAccountForm() {
       tone="danger"
     >
       {!confirming ? (
-        <button
-          type="button"
-          onClick={() => setConfirming(true)}
-          className="rounded-md border border-rose-300 px-4 py-2 text-sm font-medium text-rose-700 transition hover:bg-rose-50 dark:border-rose-800 dark:text-rose-300 dark:hover:bg-rose-950"
-        >
+        <button type="button" onClick={() => setConfirming(true)} className={buttonClass("outline-danger")}>
           Delete my account
         </button>
       ) : (
-        <form method="post" onSubmit={submit} className="space-y-4" noValidate>
+        <form method="post" onSubmit={submit} className="max-w-md space-y-5" noValidate>
           <Banner status={status} savedMessage="" />
 
           {/* Requiring the password here is what stops a borrowed session or an
               injected script from deleting the account outright. */}
-          <Field
+          <TextField
+            idPrefix="account"
             label="Confirm with your password"
             name="password"
             type="password"
@@ -237,19 +243,11 @@ function DeleteAccountForm() {
             required
           />
 
-          <div className="flex gap-2">
-            <button
-              type="submit"
-              disabled={status.kind === "saving"}
-              className="rounded-md bg-rose-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-rose-700 disabled:opacity-60"
-            >
-              {status.kind === "saving" ? "Deleting…" : "Permanently delete"}
-            </button>
-            <button
-              type="button"
-              onClick={() => setConfirming(false)}
-              className="rounded-md border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 dark:border-slate-700 dark:text-slate-200"
-            >
+          <div className="flex flex-wrap gap-2">
+            <SubmitButton busy={status.kind === "saving"} busyLabel="Deleting…" variant="danger">
+              Permanently delete
+            </SubmitButton>
+            <button type="button" onClick={() => setConfirming(false)} className={buttonClass("outline")}>
               Cancel
             </button>
           </div>
@@ -272,14 +270,18 @@ function Card({
 }) {
   return (
     <section
-      className={`rounded-xl border p-6 ${
-        tone === "danger"
-          ? "border-rose-200 dark:border-rose-900"
-          : "border-slate-200 dark:border-slate-800"
+      className={`rounded-md border bg-input p-6 sm:p-7 ${
+        tone === "danger" ? "border-red-200 dark:border-red-900" : "border-border"
       }`}
     >
-      <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-50">{title}</h2>
-      <p className="mt-1 mb-5 text-sm text-slate-600 dark:text-slate-400">{description}</p>
+      <h2
+        className={`font-headings text-xl font-bold tracking-tight ${
+          tone === "danger" ? "text-red-800 dark:text-red-300" : "text-foreground"
+        }`}
+      >
+        {title}
+      </h2>
+      <p className="mt-1 mb-6 text-sm text-muted-foreground">{description}</p>
       {children}
     </section>
   );
@@ -287,88 +289,12 @@ function Card({
 
 function Banner({ status, savedMessage }: { status: Status; savedMessage: string }) {
   if (status.kind === "saved" && savedMessage) {
-    return (
-      <p className="rounded-md bg-emerald-50 px-3 py-2 text-sm text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200">
-        {savedMessage}
-      </p>
-    );
+    return <FormAlert tone="success">{savedMessage}</FormAlert>;
   }
 
   if (status.kind === "error") {
-    return (
-      <p
-        role="alert"
-        className="rounded-md bg-rose-50 px-3 py-2 text-sm text-rose-700 dark:bg-rose-950 dark:text-rose-200"
-      >
-        {status.message}
-      </p>
-    );
+    return <FormAlert tone="error">{status.message}</FormAlert>;
   }
 
   return null;
-}
-
-function SubmitButton({ busy, children }: { busy: boolean; children: React.ReactNode }) {
-  return (
-    <button
-      type="submit"
-      disabled={busy}
-      className="rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white transition hover:bg-slate-700 disabled:opacity-60 dark:bg-sky-500 dark:hover:bg-sky-400"
-    >
-      {busy ? "Saving…" : children}
-    </button>
-  );
-}
-
-function Field({
-  label,
-  name,
-  type = "text",
-  defaultValue,
-  autoComplete,
-  errors,
-  required,
-  hint,
-}: {
-  label: string;
-  name: string;
-  type?: string;
-  defaultValue?: string;
-  autoComplete?: string;
-  errors?: string[];
-  required?: boolean;
-  hint?: string;
-}) {
-  const id = `account-${name}`;
-  const hasError = Boolean(errors?.length);
-
-  return (
-    <div>
-      <label htmlFor={id} className="block text-sm font-medium text-slate-700 dark:text-slate-300">
-        {label}
-      </label>
-      <input
-        id={id}
-        name={name}
-        type={type}
-        defaultValue={defaultValue}
-        required={required}
-        autoComplete={autoComplete}
-        aria-invalid={hasError}
-        aria-describedby={hasError ? `${id}-error` : undefined}
-        className={`mt-1 w-full max-w-md rounded-md border px-3 py-2 text-sm outline-none focus:ring-2 dark:bg-slate-950 ${
-          hasError
-            ? "border-rose-400 focus:border-rose-500 focus:ring-rose-200 dark:focus:ring-rose-900"
-            : "border-slate-300 focus:border-sky-500 focus:ring-sky-200 dark:border-slate-700 dark:focus:ring-sky-900"
-        }`}
-      />
-      {hasError ? (
-        <p id={`${id}-error`} className="mt-1 text-sm text-rose-600 dark:text-rose-400">
-          {errors![0]}
-        </p>
-      ) : hint ? (
-        <p className="mt-1 text-xs text-amber-700 dark:text-amber-400">{hint}</p>
-      ) : null}
-    </div>
-  );
 }

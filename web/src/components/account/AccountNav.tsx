@@ -29,8 +29,8 @@ export function AccountNav() {
                 className={cn(
                   "block whitespace-nowrap rounded-md px-3 py-2 text-sm font-medium transition",
                   active
-                    ? "bg-slate-900 text-white dark:bg-sky-500"
-                    : "text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-slate-50",
+                    ? "bg-foreground text-background"
+                    : "text-muted-foreground hover:bg-secondary hover:text-foreground",
                 )}
               >
                 {link.label}

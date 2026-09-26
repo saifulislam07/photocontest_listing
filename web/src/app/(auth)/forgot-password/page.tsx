@@ -3,6 +3,9 @@
 import Link from "next/link";
 import { useState } from "react";
 
+import { AuthHeading } from "@/components/forms/AuthHeading";
+import { FormAlert, SubmitButton, TextField } from "@/components/forms/ui";
+
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState("");
   const [sent, setSent] = useState(false);
@@ -29,14 +32,12 @@ export default function ForgotPasswordPage() {
   if (sent) {
     return (
       <div>
-        <h1 className="text-2xl font-semibold text-slate-900 dark:text-slate-50">
-          Check your inbox
-        </h1>
-        <p className="mt-3 text-slate-600 dark:text-slate-400">
-          If an account exists for {email}, a reset link is on its way.
-        </p>
-        <Link href="/login" className="mt-6 inline-block text-sm underline underline-offset-4">
-          Back to log in
+        <AuthHeading eyebrow="Password reset" title="Check your inbox" />
+        <div className="mt-6">
+          <FormAlert tone="success">If an account exists for {email}, a reset link is on its way.</FormAlert>
+        </div>
+        <Link href="/login" className="mt-7 inline-block text-sm font-medium underline underline-offset-4">
+          ← Back to log in
         </Link>
       </div>
     );
@@ -44,40 +45,33 @@ export default function ForgotPasswordPage() {
 
   return (
     <div>
-      <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">
-        Reset your password
-      </h1>
-      <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
-        We&apos;ll email you a link to choose a new one.
-      </p>
+      <AuthHeading eyebrow="Password reset" title="Forgot your password?">
+        Enter your email and we&apos;ll send you a link to choose a new one.
+      </AuthHeading>
 
-      <form method="post" onSubmit={submit} className="mt-8 space-y-4">
-        <div>
-          <label
-            htmlFor="email"
-            className="block text-sm font-medium text-slate-700 dark:text-slate-300"
-          >
-            Email
-          </label>
-          <input
-            id="email"
-            type="email"
-            required
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
-            autoComplete="email"
-            className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-200 dark:border-slate-700 dark:bg-slate-950 dark:focus:ring-sky-900"
-          />
-        </div>
+      <form method="post" onSubmit={submit} className="mt-7 space-y-5">
+        <TextField
+          label="Email"
+          name="email"
+          type="email"
+          required
+          value={email}
+          onChange={(event) => setEmail(event.target.value)}
+          autoComplete="email"
+          placeholder="you@studio.com"
+        />
 
-        <button
-          type="submit"
-          disabled={busy}
-          className="w-full rounded-md bg-slate-900 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-slate-700 disabled:opacity-60 dark:bg-sky-500 dark:hover:bg-sky-400"
-        >
-          {busy ? "Sending…" : "Send reset link"}
-        </button>
+        <SubmitButton busy={busy} busyLabel="Sending…" full>
+          Send reset link
+        </SubmitButton>
       </form>
+
+      <p className="mt-7 border-t border-border pt-5 text-center text-sm text-muted-foreground">
+        Remembered it?{" "}
+        <Link href="/login" className="font-medium text-foreground underline underline-offset-4">
+          Log in
+        </Link>
+      </p>
     </div>
   );
 }
